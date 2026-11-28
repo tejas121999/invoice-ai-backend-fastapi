@@ -45,6 +45,7 @@ class Payment(Base):
         nullable=False,
     )
     paymentReference = Column("paymentReference", String(128))
+    paymentRunId = Column("paymentRunId", String(128), nullable=True)
     failureReason = Column("failureReason", String(500))
     createdBy = Column(
         "createdBy",
@@ -76,3 +77,12 @@ class Payment(Base):
 
     invoice = relationship("Invoice", back_populates="payments")
     creator = relationship("User", foreign_keys=[createdBy])
+    allocations = relationship(
+        "PaymentAllocation",
+        back_populates="payment",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+from app.models.payment_allocation import PaymentAllocation  # noqa: E402,F401

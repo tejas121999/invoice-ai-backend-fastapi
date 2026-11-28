@@ -42,3 +42,9 @@ class Invoice(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    allocations = relationship(
+        "PaymentAllocation",
+        back_populates="invoice",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

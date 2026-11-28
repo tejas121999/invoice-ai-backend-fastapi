@@ -11,6 +11,7 @@ from app.models import audit_log
 from app.models import user
 from app.models import invoice_line_item
 from app.models import payment
+from app.models import payment_allocation
 
 
 Base.metadata.create_all(bind=engine)

@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -339,7 +340,10 @@ class InvoicePathResolutionTests(unittest.TestCase):
             fileType="application/pdf",
             uploadStatus="uploaded",
             processingStatus="uploaded",
-            uploadedAt=None
+            uploadedAt=None,
+            paidAmount=Decimal("0.00"),
+            paymentStatus="unpaid",
+            lastPaymentAt=None
         )
 
         self.assertEqual(
@@ -350,6 +354,9 @@ class InvoicePathResolutionTests(unittest.TestCase):
             invoice_response.model_dump()["filePath"],
             "uploads/invoices/example.pdf"
         )
+        self.assertEqual(invoice_response.paidAmount, Decimal("0.00"))
+        self.assertEqual(invoice_response.paymentStatus, "unpaid")
+        self.assertIsNone(invoice_response.lastPaymentAt)
 
 
 if __name__ == "__main__":

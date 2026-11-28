@@ -29,6 +29,9 @@ class InvoiceResponse(BaseModel):
     uploadStatus: str
     processingStatus: str
     uploadedAt: Optional[datetime] | None
+    paidAmount: Decimal
+    paymentStatus: str
+    lastPaymentAt: Optional[datetime] | None
 
     @field_serializer("filePath")
     def serialize_file_path(self, file_path: str) -> str:

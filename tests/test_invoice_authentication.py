@@ -1,5 +1,6 @@
 import unittest
 from datetime import datetime, timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -75,6 +76,9 @@ class InvoiceAuthenticationHttpTests(unittest.TestCase):
             uploadedAt=datetime(2026, 1, 1, 12, 0),
             rawText="invoice text",
             uploadedBy=self.uploader.id,
+            paidAmount=Decimal("375.50"),
+            paymentStatus="partially_paid",
+            lastPaymentAt=datetime(2026, 1, 2, 9, 30),
         )
         self.extracted = SimpleNamespace(
             updatedAt=datetime(2026, 1, 1, 12, 5),
@@ -231,11 +235,19 @@ class InvoiceAuthenticationHttpTests(unittest.TestCase):
             "processingStatus": InvoiceStatus.PROCESSED.value,
         })
         self.assertEqual(set(listing.json()), {"invoices", "pagination"})
+        listed_invoice = listing.json()["invoices"][0]
+        self.assertEqual(listed_invoice["paidAmount"], "375.50")
+        self.assertEqual(listed_invoice["paymentStatus"], "partially_paid")
+        self.assertEqual(listed_invoice["lastPaymentAt"], "2026-01-02T09:30:00")
         self.assertEqual(set(summary.json()), {"success", "message", "data"})
         self.assertEqual(set(detail.json()), {
             "id", "fileName", "filePath", "fileType", "uploadStatus",
-            "processingStatus", "uploadedAt",
+            "processingStatus", "uploadedAt", "paidAmount", "paymentStatus",
+            "lastPaymentAt",
         })
+        self.assertEqual(detail.json()["paidAmount"], "375.50")
+        self.assertEqual(detail.json()["paymentStatus"], "partially_paid")
+        self.assertEqual(detail.json()["lastPaymentAt"], "2026-01-02T09:30:00")
         self.assertEqual(set(result.json()), {"success", "message", "data"})
         self.assertEqual(set(review.json()), {"success", "message", "data"})
         self.assertEqual(set(process.json()), {"success", "message", "data"})

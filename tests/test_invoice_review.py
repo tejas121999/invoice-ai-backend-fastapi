@@ -468,7 +468,8 @@ class InvoiceReviewDynamicFieldTests(unittest.TestCase):
                 poNumber="PO-2026-102",
                 paymentTerms="Net 30"
             ),
-            db=db
+            db=db,
+            current_user=SimpleNamespace(id=7)
         )
 
         self.assertEqual(
@@ -480,7 +481,8 @@ class InvoiceReviewDynamicFieldTests(unittest.TestCase):
             invoice_id=12,
             review_data={
                 "poNumber": "PO-2026-102",
-                "paymentTerms": "Net 30"
+                "paymentTerms": "Net 30",
+                "reviewedBy": 7
             }
         )
 

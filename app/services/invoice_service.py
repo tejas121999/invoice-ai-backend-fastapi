@@ -152,7 +152,8 @@ async def mark_invoice_processing_failed(
 
 async def process_invoice_service(
     db: Session,
-    invoice_id: int
+    invoice_id: int,
+    authenticated_user_id: int
 ):
     processing_started_at = perf_counter()
     lookup_started_at = perf_counter()
@@ -200,7 +201,7 @@ async def process_invoice_service(
             detail="Invoice not found"
         )
 
-    user_id = invoice.uploadedBy
+    user_id = authenticated_user_id
 
     try:
         # Uploaded/Failed/Processed -> Processing

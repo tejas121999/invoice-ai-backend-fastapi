@@ -162,7 +162,8 @@ class DynamicInvoiceWorkflowTests(unittest.IsolatedAsyncioTestCase):
                     vendorGst="27ABCDE1234F1Z9",
                     reviewedBy=7
                 ),
-                db=db
+                db=db,
+                current_user=SimpleNamespace(id=7)
             )
             self.assertEqual(
                 first_review["data"]["reviewedFieldsJson"]["poNumber"],
@@ -179,7 +180,8 @@ class DynamicInvoiceWorkflowTests(unittest.IsolatedAsyncioTestCase):
                     paymentTerms="Due on receipt",
                     reviewedBy=7
                 ),
-                db=db
+                db=db,
+                current_user=SimpleNamespace(id=7)
             )
 
         reviewed_fields = extracted_data.reviewedFieldsJson

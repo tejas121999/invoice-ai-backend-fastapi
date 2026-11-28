@@ -96,12 +96,7 @@ class PaymentServiceTests(unittest.TestCase):
 
     def test_failed_attempt_is_preserved_when_retry_is_created(self):
         failed = self.create_attempt("attempt-1")
-        update_payment_status(
-            self.db,
-            failed.id,
-            "failed",
-            failure_reason="Confirmation not received",
-        )
+        update_payment_status(self.db, failed.id, "failed", authenticated_user_id=self.user.id, failure_reason="Confirmation not received")
         retry = self.create_attempt("attempt-2")
 
         attempts = get_invoice_payment_attempts(self.db, self.invoice.id)
@@ -114,8 +109,8 @@ class PaymentServiceTests(unittest.TestCase):
     def test_successful_and_multiple_payments_recalculate_summary(self):
         first = self.create_attempt("attempt-1", Decimal("400.00"))
         second = self.create_attempt("attempt-2", Decimal("350.00"))
-        update_payment_status(self.db, first.id, "successful", updated_at=datetime(2026, 11, 28, 13, 0))
-        update_payment_status(self.db, second.id, "successful", updated_at=datetime(2026, 11, 28, 14, 0))
+        update_payment_status(self.db, first.id, "successful", authenticated_user_id=self.user.id, updated_at=datetime(2026, 11, 28, 13, 0))
+        update_payment_status(self.db, second.id, "successful", authenticated_user_id=self.user.id, updated_at=datetime(2026, 11, 28, 14, 0))
 
         self.db.refresh(self.invoice)
         self.assertEqual(self.invoice.paidAmount, Decimal("750.00"))
@@ -127,13 +122,13 @@ class PaymentServiceTests(unittest.TestCase):
 
     def test_full_payment_and_overpayment_are_preserved(self):
         payment = self.create_attempt("attempt-1", Decimal("1000.00"))
-        update_payment_status(self.db, payment.id, "successful")
+        update_payment_status(self.db, payment.id, "successful", authenticated_user_id=self.user.id)
         self.db.refresh(self.invoice)
         self.assertEqual(self.invoice.paymentStatus, "paid")
         self.assertEqual(self.invoice.paidAmount, Decimal("1000.00"))
 
         overpayment = self.create_attempt("attempt-2", Decimal("100.00"))
-        update_payment_status(self.db, overpayment.id, "successful")
+        update_payment_status(self.db, overpayment.id, "successful", authenticated_user_id=self.user.id)
         self.db.refresh(self.invoice)
         self.assertEqual(self.invoice.paymentStatus, "paid")
         self.assertEqual(self.invoice.paidAmount, Decimal("1100.00"))
@@ -141,7 +136,7 @@ class PaymentServiceTests(unittest.TestCase):
     def test_pending_and_failed_payments_do_not_contribute(self):
         pending = self.create_attempt("attempt-1", Decimal("300.00"))
         failed = self.create_attempt("attempt-2", Decimal("700.00"))
-        update_payment_status(self.db, failed.id, "failed", failure_reason="Failed")
+        update_payment_status(self.db, failed.id, "failed", authenticated_user_id=self.user.id, failure_reason="Failed")
 
         self.db.refresh(self.invoice)
         self.assertEqual(pending.status, "pending")
@@ -151,14 +146,14 @@ class PaymentServiceTests(unittest.TestCase):
 
     def test_invalid_and_terminal_transitions_are_rejected(self):
         payment = self.create_attempt("attempt-1")
-        self.assert_http_status(400, lambda: update_payment_status(self.db, payment.id, "pending"))
+        self.assert_http_status(400, lambda: update_payment_status(self.db, payment.id, "pending", authenticated_user_id=self.user.id))
 
-        update_payment_status(self.db, payment.id, "successful")
-        self.assert_http_status(400, lambda: update_payment_status(self.db, payment.id, "failed"))
+        update_payment_status(self.db, payment.id, "successful", authenticated_user_id=self.user.id)
+        self.assert_http_status(400, lambda: update_payment_status(self.db, payment.id, "failed", authenticated_user_id=self.user.id))
 
         retry = self.create_attempt("attempt-2")
-        update_payment_status(self.db, retry.id, "failed")
-        self.assert_http_status(400, lambda: update_payment_status(self.db, retry.id, "successful"))
+        update_payment_status(self.db, retry.id, "failed", authenticated_user_id=self.user.id)
+        self.assert_http_status(400, lambda: update_payment_status(self.db, retry.id, "successful", authenticated_user_id=self.user.id))
 
     def test_duplicate_idempotency_request_returns_existing_payment(self):
         first = self.create_attempt("same-request")
@@ -218,7 +213,7 @@ class PaymentServiceTests(unittest.TestCase):
             side_effect=RuntimeError("summary failure"),
         ):
             with self.assertRaises(RuntimeError):
-                update_payment_status(self.db, payment.id, "successful")
+                update_payment_status(self.db, payment.id, "successful", authenticated_user_id=self.user.id)
 
         self.db.expire_all()
         persisted = get_invoice_payment_attempts(self.db, self.invoice.id)[0]
@@ -304,7 +299,7 @@ class PostgreSQLPaymentConcurrencyTests(unittest.TestCase):
         def succeed(payment_id: int) -> None:
             with self.Session() as db:
                 barrier.wait()
-                update_payment_status(db, payment_id, "successful")
+                update_payment_status(db, payment_id, "successful", authenticated_user_id=self.user_id)
 
         with ThreadPoolExecutor(max_workers=2) as executor:
             futures = [
@@ -330,7 +325,7 @@ class PostgreSQLPaymentConcurrencyTests(unittest.TestCase):
             with self.Session() as db:
                 barrier.wait()
                 try:
-                    return update_payment_status(db, payment_id, status_value)
+                    return update_payment_status(db, payment_id, status_value, authenticated_user_id=self.user_id)
                 except HTTPException as exc:
                     db.rollback()
                     return exc.status_code

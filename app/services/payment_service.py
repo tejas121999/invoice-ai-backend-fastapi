@@ -15,11 +15,14 @@ from app.repositories.payment_repository import (
     create_payment_attempt as create_payment_record,
     find_payment_by_idempotency_key,
     get_invoice_for_update,
+    get_invoice_payment_attempts,
     get_latest_successful_payment_timestamp,
+    get_payment_by_id,
     get_payment_for_update,
     get_payment_invoice_id,
 )
 from app.models.payment import Payment
+from app.services.audit_service import save_audit_log
 
 
 VALID_PAYMENT_TRANSITIONS = {
@@ -28,6 +31,25 @@ VALID_PAYMENT_TRANSITIONS = {
     "failed": set(),
 }
 TERMINAL_STATUSES = {"successful", "failed"}
+
+
+def get_payment_service(db: Session, payment_id: int) -> Payment:
+    payment = get_payment_by_id(db, payment_id)
+    if payment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment attempt not found.",
+        )
+    return payment
+
+
+def list_invoice_payments_service(db: Session, invoice_id: int) -> list[Payment]:
+    if get_invoice_by_id(db, invoice_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Invoice not found.",
+        )
+    return get_invoice_payment_attempts(db, invoice_id)
 
 
 def _payment_validation_error(detail: str) -> HTTPException:
@@ -224,6 +246,7 @@ def update_payment_status(
     payment_id: int,
     new_status: str,
     *,
+    authenticated_user_id: int,
     payment_reference: str | None = None,
     failure_reason: str | None = None,
     updated_at: datetime | None = None,
@@ -277,6 +300,7 @@ def update_payment_status(
                 "Payment currency must match the reviewed invoice currency."
             )
 
+        old_status = payment.status
         transition_time = updated_at or datetime.utcnow()
         payment.status = new_status
         payment.statusUpdatedAt = transition_time
@@ -294,6 +318,20 @@ def update_payment_status(
 
         db.flush()
         _recalculate_invoice_payment_summary(db, invoice, invoice_total)
+        save_audit_log(
+            db=db,
+            entity="Payment",
+            entity_id=payment.id,
+            action="STATUS_CHANGE",
+            user_id=authenticated_user_id,
+            old_data={"status": old_status},
+            new_data={
+                "status": new_status,
+                "paymentReference": payment.paymentReference,
+                "failureReason": payment.failureReason,
+            },
+        )
+        db.flush()
         db.commit()
         db.refresh(payment)
         db.refresh(invoice)

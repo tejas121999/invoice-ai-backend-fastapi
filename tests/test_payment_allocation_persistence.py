@@ -108,6 +108,16 @@ class PaymentAllocationPersistenceTests(unittest.TestCase):
                     self.make_allocation(allocatedAmount=amount)
                 )
 
+    def test_allocated_amount_constraint_quotes_camel_case_column(self):
+        constraint = next(
+            constraint
+            for constraint in PaymentAllocation.__table__.constraints
+            if constraint.name
+            == "ck_payment_allocations_allocated_amount_positive"
+        )
+
+        self.assertEqual(str(constraint.sqltext), '"allocatedAmount" > 0')
+
     def test_payment_run_id_is_nullable(self):
         payment = Payment(
             invoiceId=self.invoice.id,
@@ -194,6 +204,16 @@ class PaymentAllocationMigrationTests(unittest.TestCase):
                 }
                 self.assertIn("paymentRunId", payment_columns)
                 self.assertIn("payment_allocations", inspector.get_table_names())
+                check_constraints = inspect(connection).get_check_constraints(
+                    "payment_allocations"
+                )
+                allocation_constraint = next(
+                    constraint
+                    for constraint in check_constraints
+                    if constraint["name"]
+                    == "ck_payment_allocations_allocated_amount_positive"
+                )
+                self.assertIn('"allocatedAmount"', allocation_constraint["sqltext"])
                 self.assertEqual(
                     {
                         index["name"]

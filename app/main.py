@@ -2,7 +2,12 @@ from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
 from app.core.database import engine, Base
 from app.core.database import get_db
-from app.routers import auth_router, invoice_router, payment_router
+from app.routers import (
+    auth_router,
+    invoice_router,
+    payment_router,
+    prediction_router,
+)
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.models import invoice
@@ -32,6 +37,7 @@ app.add_middleware(
 app.include_router(auth_router.router)
 app.include_router(invoice_router.router)
 app.include_router(payment_router.router)
+app.include_router(prediction_router.router)
 
 
 @app.get("/")

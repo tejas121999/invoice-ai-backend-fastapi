@@ -33,7 +33,7 @@ def upgrade() -> None:
         sa.Column("createdAt", sa.DateTime(), nullable=False),
         sa.Column("updatedAt", sa.DateTime(), nullable=False),
         sa.CheckConstraint(
-            "allocatedAmount > 0",
+            '"allocatedAmount" > 0',
             name="ck_payment_allocations_allocated_amount_positive",
         ),
         sa.ForeignKeyConstraint(

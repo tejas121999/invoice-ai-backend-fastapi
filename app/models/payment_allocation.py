@@ -17,7 +17,7 @@ class PaymentAllocation(Base):
     __tablename__ = "payment_allocations"
     __table_args__ = (
         CheckConstraint(
-            "allocatedAmount > 0",
+            '"allocatedAmount" > 0',
             name="ck_payment_allocations_allocated_amount_positive",
         ),
     )

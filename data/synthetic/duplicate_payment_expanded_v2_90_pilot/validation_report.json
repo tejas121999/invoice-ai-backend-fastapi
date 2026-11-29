@@ -1,0 +1,1130 @@
+{
+  "overall_pass": true,
+  "checks": [
+    "source_relationships",
+    "evidence",
+    "canonical_pairs",
+    "cutoff_snapshots",
+    "production_allocation_eligibility",
+    "connected_split_isolation",
+    "chronological_splits",
+    "approved_feature_order",
+    "csv_roundtrip"
+  ],
+  "pairs": 90,
+  "eligible": 77,
+  "excluded_voided": 13,
+  "uncertain": 15,
+  "split_counts": {
+    "train": {
+      "duplicate": 5,
+      "not_duplicate": 21,
+      "uncertain": 6
+    },
+    "validation": {
+      "duplicate": 7,
+      "not_duplicate": 16,
+      "uncertain": 4
+    },
+    "test": {
+      "duplicate": 5,
+      "not_duplicate": 21,
+      "uncertain": 5
+    }
+  },
+  "scenario_counts_by_split": {
+    "train": {
+      "duplicate": 4,
+      "partial": 5,
+      "instalment": 2,
+      "similar_invoices": 6,
+      "different_vendors": 4,
+      "voided_reversed": 5,
+      "edge": 6
+    },
+    "validation": {
+      "duplicate": 6,
+      "partial": 4,
+      "instalment": 4,
+      "similar_invoices": 3,
+      "different_vendors": 4,
+      "voided_reversed": 4,
+      "edge": 2
+    },
+    "test": {
+      "duplicate": 3,
+      "partial": 4,
+      "instalment": 7,
+      "similar_invoices": 4,
+      "different_vendors": 5,
+      "voided_reversed": 4,
+      "edge": 4
+    }
+  },
+  "feature_distributions": {
+    "vendorSimilarity": {
+      "label:duplicate": {
+        "1.0": 17
+      },
+      "scenario:duplicate": {
+        "1.0": 13
+      },
+      "split:train": {
+        "1.0": 23,
+        "0.9412": 1,
+        "0.95": 2,
+        "0.9375": 1
+      },
+      "split:test": {
+        "1.0": 22,
+        "0.9375": 1,
+        "0.9412": 2,
+        "0.9524": 1,
+        "0.9444": 1
+      },
+      "split:validation": {
+        "1.0": 19,
+        "0.9474": 1,
+        "0.9444": 1,
+        "0.9545": 1,
+        "0.9412": 1
+      },
+      "label:not_duplicate": {
+        "1.0": 45,
+        "0.9474": 1,
+        "0.9412": 4,
+        "0.95": 2,
+        "0.9375": 2,
+        "0.9524": 1,
+        "0.9444": 2,
+        "0.9545": 1
+      },
+      "scenario:partial": {
+        "1.0": 13
+      },
+      "scenario:instalment": {
+        "1.0": 13
+      },
+      "scenario:similar_invoices": {
+        "1.0": 13
+      },
+      "scenario:different_vendors": {
+        "0.9474": 1,
+        "0.9412": 4,
+        "0.95": 2,
+        "0.9375": 2,
+        "0.9524": 1,
+        "0.9444": 2,
+        "0.9545": 1
+      },
+      "scenario:edge": {
+        "1.0": 12
+      },
+      "label:uncertain": {
+        "1.0": 2
+      }
+    },
+    "invoiceNumberSimilarity": {
+      "label:duplicate": {
+        "1.0": 14,
+        "0.9333": 2,
+        "0.9412": 1
+      },
+      "scenario:duplicate": {
+        "1.0": 10,
+        "0.9333": 2,
+        "0.9412": 1
+      },
+      "split:train": {
+        "1.0": 19,
+        "0.9333": 6,
+        "0.9474": 2
+      },
+      "split:test": {
+        "1.0": 20,
+        "0.9412": 2,
+        "0.9333": 4,
+        "0.9474": 1
+      },
+      "split:validation": {
+        "1.0": 16,
+        "0.9333": 5,
+        "0.9412": 2
+      },
+      "label:not_duplicate": {
+        "1.0": 39,
+        "0.9333": 13,
+        "0.9412": 3,
+        "0.9474": 3
+      },
+      "scenario:partial": {
+        "1.0": 13
+      },
+      "scenario:instalment": {
+        "1.0": 13
+      },
+      "scenario:similar_invoices": {
+        "1.0": 6,
+        "0.9333": 4,
+        "0.9412": 1,
+        "0.9474": 2
+      },
+      "scenario:different_vendors": {
+        "0.9412": 2,
+        "0.9333": 9,
+        "1.0": 1,
+        "0.9474": 1
+      },
+      "scenario:edge": {
+        "1.0": 12
+      },
+      "label:uncertain": {
+        "1.0": 2
+      }
+    },
+    "exactAmountMatch": {
+      "label:duplicate": {
+        "false": 3,
+        "true": 14
+      },
+      "scenario:duplicate": {
+        "false": 3,
+        "true": 10
+      },
+      "split:train": {
+        "false": 6,
+        "true": 21
+      },
+      "split:test": {
+        "true": 21,
+        "false": 6
+      },
+      "split:validation": {
+        "true": 20,
+        "false": 3
+      },
+      "label:not_duplicate": {
+        "true": 46,
+        "false": 12
+      },
+      "scenario:partial": {
+        "true": 13
+      },
+      "scenario:instalment": {
+        "true": 13
+      },
+      "scenario:similar_invoices": {
+        "true": 4,
+        "false": 9
+      },
+      "scenario:different_vendors": {
+        "true": 10,
+        "false": 3
+      },
+      "scenario:edge": {
+        "true": 12
+      },
+      "label:uncertain": {
+        "true": 2
+      }
+    },
+    "amountDifference": {
+      "label:duplicate": {
+        "146.00": 1,
+        "0": 14,
+        "172.00": 1,
+        "892.00": 1
+      },
+      "scenario:duplicate": {
+        "146.00": 1,
+        "0": 10,
+        "172.00": 1,
+        "892.00": 1
+      },
+      "split:train": {
+        "146.00": 1,
+        "172.00": 1,
+        "0": 21,
+        "1180.00": 1,
+        "1056.00": 1,
+        "324.00": 1,
+        "652.00": 1
+      },
+      "split:test": {
+        "0": 21,
+        "892.00": 1,
+        "1626.00": 1,
+        "1048.00": 1,
+        "1318.00": 1,
+        "492.00": 1,
+        "1982.00": 1
+      },
+      "split:validation": {
+        "0": 20,
+        "1714.00": 1,
+        "1774.00": 1,
+        "1922.00": 1
+      },
+      "label:not_duplicate": {
+        "0": 46,
+        "1714.00": 1,
+        "1626.00": 1,
+        "1180.00": 1,
+        "1056.00": 1,
+        "1048.00": 1,
+        "324.00": 1,
+        "652.00": 1,
+        "1774.00": 1,
+        "1318.00": 1,
+        "492.00": 1,
+        "1982.00": 1,
+        "1922.00": 1
+      },
+      "scenario:partial": {
+        "0": 13
+      },
+      "scenario:instalment": {
+        "0": 13
+      },
+      "scenario:similar_invoices": {
+        "0": 4,
+        "1714.00": 1,
+        "1626.00": 1,
+        "1180.00": 1,
+        "1056.00": 1,
+        "1048.00": 1,
+        "324.00": 1,
+        "652.00": 1,
+        "1774.00": 1,
+        "1318.00": 1
+      },
+      "scenario:different_vendors": {
+        "0": 10,
+        "492.00": 1,
+        "1982.00": 1,
+        "1922.00": 1
+      },
+      "scenario:edge": {
+        "0": 12
+      },
+      "label:uncertain": {
+        "0": 2
+      }
+    },
+    "amountSimilarity": {
+      "label:duplicate": {
+        "0.8": 3,
+        "1.0": 14
+      },
+      "scenario:duplicate": {
+        "0.8": 3,
+        "1.0": 10
+      },
+      "split:train": {
+        "0.8": 6,
+        "1.0": 21
+      },
+      "split:test": {
+        "1.0": 21,
+        "0.8": 6
+      },
+      "split:validation": {
+        "1.0": 20,
+        "0.8": 3
+      },
+      "label:not_duplicate": {
+        "1.0": 46,
+        "0.8": 12
+      },
+      "scenario:partial": {
+        "1.0": 13
+      },
+      "scenario:instalment": {
+        "1.0": 13
+      },
+      "scenario:similar_invoices": {
+        "1.0": 4,
+        "0.8": 9
+      },
+      "scenario:different_vendors": {
+        "1.0": 10,
+        "0.8": 3
+      },
+      "scenario:edge": {
+        "1.0": 12
+      },
+      "label:uncertain": {
+        "1.0": 2
+      }
+    },
+    "dateDifferenceDays": {
+      "label:duplicate": {
+        "5": 2,
+        "0": 15
+      },
+      "scenario:duplicate": {
+        "5": 2,
+        "0": 11
+      },
+      "split:train": {
+        "5": 6,
+        "0": 19,
+        "2": 2
+      },
+      "split:test": {
+        "0": 21,
+        "2": 5,
+        "5": 1
+      },
+      "split:validation": {
+        "0": 20,
+        "2": 3
+      },
+      "label:not_duplicate": {
+        "0": 43,
+        "2": 10,
+        "5": 5
+      },
+      "scenario:partial": {
+        "0": 13
+      },
+      "scenario:instalment": {
+        "0": 13
+      },
+      "scenario:similar_invoices": {
+        "2": 6,
+        "0": 4,
+        "5": 3
+      },
+      "scenario:different_vendors": {
+        "2": 4,
+        "5": 2,
+        "0": 7
+      },
+      "scenario:edge": {
+        "0": 12
+      },
+      "label:uncertain": {
+        "0": 2
+      }
+    },
+    "currencyMatch": {
+      "label:duplicate": {
+        "true": 17
+      },
+      "scenario:duplicate": {
+        "true": 13
+      },
+      "split:train": {
+        "true": 27
+      },
+      "split:test": {
+        "true": 27
+      },
+      "split:validation": {
+        "true": 23
+      },
+      "label:not_duplicate": {
+        "true": 58
+      },
+      "scenario:partial": {
+        "true": 13
+      },
+      "scenario:instalment": {
+        "true": 13
+      },
+      "scenario:similar_invoices": {
+        "true": 13
+      },
+      "scenario:different_vendors": {
+        "true": 13
+      },
+      "scenario:edge": {
+        "true": 12
+      },
+      "label:uncertain": {
+        "true": 2
+      }
+    },
+    "paymentTermsSimilarity": {
+      "label:duplicate": {
+        "0.6": 2,
+        "1.0": 14,
+        "0.8": 1
+      },
+      "scenario:duplicate": {
+        "0.6": 2,
+        "1.0": 10,
+        "0.8": 1
+      },
+      "split:train": {
+        "0.6": 1,
+        "0.8": 2,
+        "1.0": 23,
+        "0.2353": 1
+      },
+      "split:test": {
+        "1.0": 19,
+        "0.2353": 4,
+        "0.6": 3,
+        "0.8": 1
+      },
+      "split:validation": {
+        "1.0": 19,
+        "0.6": 3,
+        "0.2353": 1
+      },
+      "label:not_duplicate": {
+        "1.0": 45,
+        "0.2353": 6,
+        "0.6": 5,
+        "0.8": 2
+      },
+      "scenario:partial": {
+        "1.0": 13
+      },
+      "scenario:instalment": {
+        "1.0": 13
+      },
+      "scenario:similar_invoices": {
+        "0.2353": 4,
+        "1.0": 5,
+        "0.6": 3,
+        "0.8": 1
+      },
+      "scenario:different_vendors": {
+        "1.0": 8,
+        "0.2353": 2,
+        "0.6": 2,
+        "0.8": 1
+      },
+      "scenario:edge": {
+        "1.0": 12
+      },
+      "label:uncertain": {
+        "1.0": 2
+      }
+    },
+    "paidAmountMatch": {
+      "label:duplicate": {
+        "false": 4,
+        "true": 13
+      },
+      "scenario:duplicate": {
+        "false": 4,
+        "true": 9
+      },
+      "split:train": {
+        "false": 10,
+        "true": 17
+      },
+      "split:test": {
+        "true": 21,
+        "false": 6
+      },
+      "split:validation": {
+        "true": 17,
+        "false": 6
+      },
+      "label:not_duplicate": {
+        "true": 40,
+        "false": 18
+      },
+      "scenario:partial": {
+        "true": 13
+      },
+      "scenario:instalment": {
+        "true": 13
+      },
+      "scenario:similar_invoices": {
+        "false": 10,
+        "true": 3
+      },
+      "scenario:different_vendors": {
+        "false": 8,
+        "true": 5
+      },
+      "scenario:edge": {
+        "true": 12
+      },
+      "label:uncertain": {
+        "true": 2
+      }
+    },
+    "paidAmountSimilarity": {
+      "label:duplicate": {
+        "0.75": 1,
+        "1.0": 13,
+        "0.7333": 1,
+        "0.8": 1,
+        "0.9459": 1
+      },
+      "scenario:duplicate": {
+        "0.75": 1,
+        "1.0": 9,
+        "0.7333": 1,
+        "0.8": 1,
+        "0.9459": 1
+      },
+      "split:train": {
+        "0.75": 2,
+        "1.0": 17,
+        "0.9459": 1,
+        "0.6667": 3,
+        "0.8": 2,
+        "0.8974": 2
+      },
+      "split:test": {
+        "1.0": 21,
+        "0.6667": 1,
+        "0.75": 2,
+        "0.8": 2,
+        "0.85": 1
+      },
+      "split:validation": {
+        "1.0": 17,
+        "0.7333": 1,
+        "0.8": 1,
+        "0.85": 1,
+        "0.8621": 1,
+        "0.6667": 1,
+        "0.75": 1
+      },
+      "label:not_duplicate": {
+        "1.0": 40,
+        "0.6667": 5,
+        "0.85": 2,
+        "0.8": 4,
+        "0.75": 4,
+        "0.8974": 2,
+        "0.8621": 1
+      },
+      "scenario:partial": {
+        "1.0": 13
+      },
+      "scenario:instalment": {
+        "1.0": 13
+      },
+      "scenario:similar_invoices": {
+        "0.6667": 4,
+        "1.0": 3,
+        "0.85": 1,
+        "0.8": 2,
+        "0.75": 2,
+        "0.8974": 1
+      },
+      "scenario:different_vendors": {
+        "0.8621": 1,
+        "1.0": 5,
+        "0.75": 2,
+        "0.8": 2,
+        "0.6667": 1,
+        "0.85": 1,
+        "0.8974": 1
+      },
+      "scenario:edge": {
+        "1.0": 12
+      },
+      "label:uncertain": {
+        "1.0": 2
+      }
+    },
+    "paymentReferenceSimilarity": {
+      "label:duplicate": {
+        "<null>": 5,
+        "0.8889": 3,
+        "1.0": 3,
+        "0.8": 4,
+        "0.7778": 2
+      },
+      "scenario:duplicate": {
+        "<null>": 5,
+        "0.8889": 2,
+        "1.0": 3,
+        "0.8": 2,
+        "0.7778": 1
+      },
+      "split:train": {
+        "<null>": 6,
+        "0.7778": 5,
+        "0.8889": 6,
+        "1.0": 7,
+        "0.8": 3
+      },
+      "split:test": {
+        "0.8889": 3,
+        "<null>": 3,
+        "0.7778": 7,
+        "0.8": 7,
+        "1.0": 7
+      },
+      "split:validation": {
+        "<null>": 6,
+        "1.0": 7,
+        "0.8": 4,
+        "0.8889": 3,
+        "0.7778": 3
+      },
+      "label:not_duplicate": {
+        "<null>": 10,
+        "0.7778": 13,
+        "1.0": 17,
+        "0.8": 10,
+        "0.8889": 8
+      },
+      "scenario:partial": {
+        "<null>": 3,
+        "0.7778": 3,
+        "1.0": 5,
+        "0.8": 1,
+        "0.8889": 1
+      },
+      "scenario:instalment": {
+        "0.8889": 3,
+        "0.7778": 2,
+        "1.0": 4,
+        "0.8": 1,
+        "<null>": 3
+      },
+      "scenario:similar_invoices": {
+        "0.7778": 4,
+        "0.8": 5,
+        "0.8889": 1,
+        "1.0": 3
+      },
+      "scenario:different_vendors": {
+        "0.7778": 3,
+        "<null>": 1,
+        "1.0": 4,
+        "0.8": 2,
+        "0.8889": 3
+      },
+      "scenario:edge": {
+        "0.7778": 2,
+        "1.0": 2,
+        "0.8889": 2,
+        "0.8": 3,
+        "<null>": 3
+      },
+      "label:uncertain": {
+        "1.0": 1,
+        "0.8889": 1
+      }
+    },
+    "samePaymentRun": {
+      "label:duplicate": {
+        "true": 3,
+        "<null>": 10,
+        "false": 4
+      },
+      "scenario:duplicate": {
+        "true": 3,
+        "<null>": 6,
+        "false": 4
+      },
+      "split:train": {
+        "true": 4,
+        "false": 7,
+        "<null>": 16
+      },
+      "split:test": {
+        "<null>": 16,
+        "true": 8,
+        "false": 3
+      },
+      "split:validation": {
+        "<null>": 14,
+        "false": 4,
+        "true": 5
+      },
+      "label:not_duplicate": {
+        "<null>": 34,
+        "true": 14,
+        "false": 10
+      },
+      "scenario:partial": {
+        "<null>": 7,
+        "true": 3,
+        "false": 3
+      },
+      "scenario:instalment": {
+        "<null>": 6,
+        "true": 5,
+        "false": 2
+      },
+      "scenario:similar_invoices": {
+        "false": 4,
+        "true": 2,
+        "<null>": 7
+      },
+      "scenario:different_vendors": {
+        "true": 3,
+        "<null>": 10
+      },
+      "scenario:edge": {
+        "<null>": 10,
+        "false": 1,
+        "true": 1
+      },
+      "label:uncertain": {
+        "<null>": 2
+      }
+    },
+    "partialPaymentRatio": {
+      "label:duplicate": {
+        "0.3": 1,
+        "0.9": 1,
+        "0.54": 1,
+        "0.22": 1,
+        "0.52": 2,
+        "0.72": 1,
+        "0.24": 1,
+        "0.5": 2,
+        "0.35": 2,
+        "0.45": 1,
+        "1.0": 4
+      },
+      "scenario:duplicate": {
+        "0.3": 1,
+        "0.9": 1,
+        "0.54": 1,
+        "0.22": 1,
+        "0.52": 2,
+        "0.72": 1,
+        "0.24": 1,
+        "0.5": 2,
+        "0.35": 2,
+        "0.45": 1
+      },
+      "split:train": {
+        "0.3": 2,
+        "0.35": 3,
+        "0.52": 1,
+        "0.9": 1,
+        "0.7": 4,
+        "0.74": 1,
+        "0.72": 1,
+        "0.2": 3,
+        "0.24": 1,
+        "0.39": 1,
+        "0.25": 1,
+        "0.45": 1,
+        "0.32": 1,
+        "1.0": 6
+      },
+      "split:test": {
+        "0.9": 1,
+        "0.5": 1,
+        "0.45": 2,
+        "0.94": 1,
+        "0.7": 3,
+        "0.72": 5,
+        "0.52": 2,
+        "0.2": 1,
+        "0.25": 2,
+        "0.3": 2,
+        "0.32": 2,
+        "0.34": 1,
+        "1.0": 4
+      },
+      "split:validation": {
+        "0.54": 2,
+        "0.22": 1,
+        "0.52": 2,
+        "0.72": 1,
+        "0.24": 1,
+        "0.5": 3,
+        "0.7": 2,
+        "0.74": 1,
+        "0.92": 1,
+        "0.45": 2,
+        "0.34": 1,
+        "0.25": 2,
+        "0.2": 1,
+        "0.3": 1,
+        "1.0": 2
+      },
+      "label:not_duplicate": {
+        "0.9": 1,
+        "0.94": 1,
+        "0.7": 9,
+        "0.54": 1,
+        "0.74": 2,
+        "0.72": 6,
+        "0.5": 2,
+        "0.52": 3,
+        "0.92": 1,
+        "0.2": 5,
+        "0.45": 4,
+        "0.25": 5,
+        "0.34": 2,
+        "0.24": 1,
+        "0.3": 4,
+        "0.39": 1,
+        "0.32": 3,
+        "0.35": 1,
+        "1.0": 6
+      },
+      "scenario:partial": {
+        "0.9": 1,
+        "0.94": 1,
+        "0.7": 6,
+        "0.54": 1,
+        "0.74": 1,
+        "0.72": 1,
+        "0.5": 1,
+        "0.52": 1
+      },
+      "scenario:instalment": {
+        "0.74": 1,
+        "0.72": 5,
+        "0.7": 3,
+        "0.52": 2,
+        "0.92": 1,
+        "0.5": 1
+      },
+      "scenario:similar_invoices": {
+        "0.2": 4,
+        "0.45": 2,
+        "0.25": 1,
+        "0.34": 1,
+        "0.24": 1,
+        "0.3": 2,
+        "0.39": 1,
+        "0.32": 1
+      },
+      "scenario:different_vendors": {
+        "0.25": 4,
+        "0.45": 2,
+        "0.3": 2,
+        "0.32": 2,
+        "0.2": 1,
+        "0.34": 1,
+        "0.35": 1
+      },
+      "scenario:edge": {
+        "1.0": 12
+      },
+      "label:uncertain": {
+        "1.0": 2
+      }
+    }
+  },
+  "partial_duplicate_feature_overlaps": {
+    "vendorSimilarity": [
+      "1.0"
+    ],
+    "invoiceNumberSimilarity": [
+      "1.0"
+    ],
+    "exactAmountMatch": [
+      "true"
+    ],
+    "amountDifference": [
+      "0"
+    ],
+    "amountSimilarity": [
+      "1.0"
+    ],
+    "dateDifferenceDays": [
+      "0"
+    ],
+    "currencyMatch": [
+      "true"
+    ],
+    "paymentTermsSimilarity": [
+      "1.0"
+    ],
+    "paidAmountMatch": [
+      "true"
+    ],
+    "paidAmountSimilarity": [
+      "1.0"
+    ],
+    "paymentReferenceSimilarity": [
+      "0.7778",
+      "0.8",
+      "0.8889",
+      "1.0"
+    ],
+    "samePaymentRun": [
+      "false",
+      "true"
+    ],
+    "partialPaymentRatio": [
+      "0.5",
+      "0.52",
+      "0.54",
+      "0.72",
+      "0.9"
+    ]
+  },
+  "opposite_label_feature_collisions": [
+    {
+      "features": {
+        "vendorSimilarity": "1.0",
+        "invoiceNumberSimilarity": "1.0",
+        "exactAmountMatch": "true",
+        "amountDifference": "0",
+        "amountSimilarity": "1.0",
+        "dateDifferenceDays": "0",
+        "currencyMatch": "true",
+        "paymentTermsSimilarity": "1.0",
+        "paidAmountMatch": "true",
+        "paidAmountSimilarity": "1.0",
+        "paymentReferenceSimilarity": "0.8",
+        "samePaymentRun": "",
+        "partialPaymentRatio": "0.72"
+      },
+      "pairs": [
+        {
+          "pair_id": "PAIR-00006",
+          "label": "duplicate",
+          "scenario": "duplicate",
+          "split": "validation"
+        },
+        {
+          "pair_id": "PAIR-00021",
+          "label": "not_duplicate",
+          "scenario": "partial",
+          "split": "test"
+        }
+      ]
+    },
+    {
+      "features": {
+        "vendorSimilarity": "1.0",
+        "invoiceNumberSimilarity": "1.0",
+        "exactAmountMatch": "true",
+        "amountDifference": "0",
+        "amountSimilarity": "1.0",
+        "dateDifferenceDays": "0",
+        "currencyMatch": "true",
+        "paymentTermsSimilarity": "1.0",
+        "paidAmountMatch": "true",
+        "paidAmountSimilarity": "1.0",
+        "paymentReferenceSimilarity": "",
+        "samePaymentRun": "true",
+        "partialPaymentRatio": "0.5"
+      },
+      "pairs": [
+        {
+          "pair_id": "PAIR-00009",
+          "label": "duplicate",
+          "scenario": "duplicate",
+          "split": "test"
+        },
+        {
+          "pair_id": "PAIR-00038",
+          "label": "not_duplicate",
+          "scenario": "instalment",
+          "split": "validation"
+        }
+      ]
+    },
+    {
+      "features": {
+        "vendorSimilarity": "1.0",
+        "invoiceNumberSimilarity": "1.0",
+        "exactAmountMatch": "true",
+        "amountDifference": "0",
+        "amountSimilarity": "1.0",
+        "dateDifferenceDays": "0",
+        "currencyMatch": "true",
+        "paymentTermsSimilarity": "1.0",
+        "paidAmountMatch": "true",
+        "paidAmountSimilarity": "1.0",
+        "paymentReferenceSimilarity": "1.0",
+        "samePaymentRun": "",
+        "partialPaymentRatio": "0.52"
+      },
+      "pairs": [
+        {
+          "pair_id": "PAIR-00013",
+          "label": "duplicate",
+          "scenario": "duplicate",
+          "split": "train"
+        },
+        {
+          "pair_id": "PAIR-00025",
+          "label": "not_duplicate",
+          "scenario": "partial",
+          "split": "test"
+        }
+      ]
+    },
+    {
+      "features": {
+        "vendorSimilarity": "1.0",
+        "invoiceNumberSimilarity": "1.0",
+        "exactAmountMatch": "true",
+        "amountDifference": "0",
+        "amountSimilarity": "1.0",
+        "dateDifferenceDays": "0",
+        "currencyMatch": "true",
+        "paymentTermsSimilarity": "1.0",
+        "paidAmountMatch": "true",
+        "paidAmountSimilarity": "1.0",
+        "paymentReferenceSimilarity": "0.7778",
+        "samePaymentRun": "",
+        "partialPaymentRatio": "1.0"
+      },
+      "pairs": [
+        {
+          "pair_id": "PAIR-00079",
+          "label": "duplicate",
+          "scenario": "edge",
+          "split": "test"
+        },
+        {
+          "pair_id": "PAIR-00081",
+          "label": "not_duplicate",
+          "scenario": "edge",
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "features": {
+        "vendorSimilarity": "1.0",
+        "invoiceNumberSimilarity": "1.0",
+        "exactAmountMatch": "true",
+        "amountDifference": "0",
+        "amountSimilarity": "1.0",
+        "dateDifferenceDays": "0",
+        "currencyMatch": "true",
+        "paymentTermsSimilarity": "1.0",
+        "paidAmountMatch": "true",
+        "paidAmountSimilarity": "1.0",
+        "paymentReferenceSimilarity": "0.8",
+        "samePaymentRun": "",
+        "partialPaymentRatio": "1.0"
+      },
+      "pairs": [
+        {
+          "pair_id": "PAIR-00084",
+          "label": "duplicate",
+          "scenario": "edge",
+          "split": "validation"
+        },
+        {
+          "pair_id": "PAIR-00087",
+          "label": "duplicate",
+          "scenario": "edge",
+          "split": "test"
+        },
+        {
+          "pair_id": "PAIR-00089",
+          "label": "not_duplicate",
+          "scenario": "edge",
+          "split": "train"
+        }
+      ]
+    }
+  ],
+  "coverage_warnings": [],
+  "notes": [
+    "Feature collisions reflect evidence-based labels and are not relabelled.",
+    "Timestamped synthetic snapshots do not establish historical production API parity."
+  ]
+}

@@ -1,0 +1,13 @@
+pair_id,label,split_name,vendorSimilarity,invoiceNumberSimilarity,exactAmountMatch,amountDifference,amountSimilarity,dateDifferenceDays,currencyMatch,paymentTermsSimilarity,paidAmountMatch,paidAmountSimilarity,paymentReferenceSimilarity,samePaymentRun,partialPaymentRatio
+PAIR-00003,duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,0.875,,0.6
+PAIR-00006,duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,0.875,,0.3
+PAIR-00009,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,,,0.9
+PAIR-00012,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,,,0.9
+PAIR-00015,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,0.7059,,0.9
+PAIR-00018,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,,,0.9
+PAIR-00021,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,0.875,,1.0
+PAIR-00024,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,0.875,,1.0
+PAIR-00027,not_duplicate,test,0.9583,1.0,true,0,1.0,0,true,1.0,true,1.0,0.7059,,1.0
+PAIR-00030,not_duplicate,test,0.9583,1.0,true,0,1.0,0,true,1.0,true,1.0,,,1.0
+PAIR-00039,duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,0.7059,,1.0
+PAIR-00042,not_duplicate,test,1.0,1.0,true,0,1.0,0,true,1.0,true,1.0,,,1.0

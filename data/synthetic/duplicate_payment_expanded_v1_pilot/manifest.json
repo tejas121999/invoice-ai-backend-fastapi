@@ -1,0 +1,50 @@
+{
+  "dataset_version": "synthetic-payments-v1",
+  "generator_seed": 20261129,
+  "scenario_counts": {
+    "duplicate": 6,
+    "partial": 6,
+    "instalment": 6,
+    "similar_invoices": 6,
+    "different_vendors": 6,
+    "voided_reversed": 6,
+    "edge": 9
+  },
+  "source_counts": {
+    "suppliers": 51,
+    "invoices": 60,
+    "payments": 90,
+    "allocations": 90,
+    "pairs": 45,
+    "evidence_metadata": 45,
+    "event_timeline": 252
+  },
+  "label_counts": {
+    "duplicate": 9,
+    "not_duplicate": 27,
+    "uncertain": 9
+  },
+  "eligible_features": 39,
+  "eligible_uncertain_excluded_from_binary": 3,
+  "binary_split_counts": {
+    "train": 12,
+    "validation": 12,
+    "test": 12
+  },
+  "feature_columns": [
+    "vendorSimilarity",
+    "invoiceNumberSimilarity",
+    "exactAmountMatch",
+    "amountDifference",
+    "amountSimilarity",
+    "dateDifferenceDays",
+    "currencyMatch",
+    "paymentTermsSimilarity",
+    "paidAmountMatch",
+    "paidAmountSimilarity",
+    "paymentReferenceSimilarity",
+    "samePaymentRun",
+    "partialPaymentRatio"
+  ],
+  "evidence": "synthetic; not independently verified real-world data"
+}

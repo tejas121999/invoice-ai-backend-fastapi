@@ -1,0 +1,35 @@
+{
+  "overall_pass": true,
+  "checks": [
+    "source_relationships",
+    "evidence",
+    "canonical_pairs",
+    "cutoff_snapshots",
+    "production_allocation_eligibility",
+    "connected_split_isolation",
+    "chronological_splits",
+    "approved_feature_order",
+    "csv_roundtrip"
+  ],
+  "pairs": 45,
+  "eligible": 39,
+  "excluded_voided": 6,
+  "uncertain": 9,
+  "split_counts": {
+    "train": {
+      "duplicate": 3,
+      "not_duplicate": 9,
+      "uncertain": 3
+    },
+    "validation": {
+      "duplicate": 3,
+      "not_duplicate": 9,
+      "uncertain": 3
+    },
+    "test": {
+      "duplicate": 3,
+      "not_duplicate": 9,
+      "uncertain": 3
+    }
+  }
+}

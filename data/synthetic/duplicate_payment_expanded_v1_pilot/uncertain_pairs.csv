@@ -1,0 +1,10 @@
+pair_id,invoice_id_a,invoice_id_b,supplier_id_a,supplier_id_b,payment_id_a,payment_id_b,allocation_id_a,allocation_id_b,pair_decision_timestamp,label,time_window,dataset_version,split_name,eligibility
+PAIR-00031,INV-00031-A,INV-00031-A,SUP-00031-A,SUP-00031-A,PAY-00031-A,PAY-00031-B,ALLOC-00031-A,ALLOC-00031-B,2024-02-11,uncertain,train,synthetic-payments-v1,train,voided_selected_payment
+PAIR-00032,INV-00032-A,INV-00032-A,SUP-00032-A,SUP-00032-A,PAY-00032-A,PAY-00032-B,ALLOC-00032-A,ALLOC-00032-B,2025-02-01,uncertain,validation,synthetic-payments-v1,validation,voided_selected_payment
+PAIR-00033,INV-00033-A,INV-00033-A,SUP-00033-A,SUP-00033-A,PAY-00033-A,PAY-00033-B,ALLOC-00033-A,ALLOC-00033-B,2026-04-18,uncertain,test,synthetic-payments-v1,test,voided_selected_payment
+PAIR-00034,INV-00034-A,INV-00034-A,SUP-00034-A,SUP-00034-A,PAY-00034-A,PAY-00034-B,ALLOC-00034-A,ALLOC-00034-B,2024-03-02,uncertain,train,synthetic-payments-v1,train,voided_selected_payment
+PAIR-00035,INV-00035-A,INV-00035-A,SUP-00035-A,SUP-00035-A,PAY-00035-A,PAY-00035-B,ALLOC-00035-A,ALLOC-00035-B,2025-02-21,uncertain,validation,synthetic-payments-v1,validation,voided_selected_payment
+PAIR-00036,INV-00036-A,INV-00036-A,SUP-00036-A,SUP-00036-A,PAY-00036-A,PAY-00036-B,ALLOC-00036-A,ALLOC-00036-B,2026-02-26,uncertain,test,synthetic-payments-v1,test,voided_selected_payment
+PAIR-00043,INV-00043-A,INV-00043-A,SUP-00043-A,SUP-00043-A,PAY-00043-A,PAY-00043-B,ALLOC-00043-A,ALLOC-00043-B,2024-04-08,uncertain,train,synthetic-payments-v1,train,eligible
+PAIR-00044,INV-00044-A,INV-00044-A,SUP-00044-A,SUP-00044-A,PAY-00044-A,PAY-00044-B,ALLOC-00044-A,ALLOC-00044-B,2025-04-04,uncertain,validation,synthetic-payments-v1,validation,eligible
+PAIR-00045,INV-00045-A,INV-00045-A,SUP-00045-A,SUP-00045-A,PAY-00045-A,PAY-00045-B,ALLOC-00045-A,ALLOC-00045-B,2026-01-23,uncertain,test,synthetic-payments-v1,test,eligible

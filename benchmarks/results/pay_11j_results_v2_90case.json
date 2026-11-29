@@ -1,0 +1,1333 @@
+{
+  "dataset": "data\\synthetic\\duplicate_payment_final_v1",
+  "feature_columns": [
+    "vendorSimilarity",
+    "invoiceNumberSimilarity",
+    "exactAmountMatch",
+    "amountDifference",
+    "amountSimilarity",
+    "dateDifferenceDays",
+    "currencyMatch",
+    "paymentTermsSimilarity",
+    "paidAmountMatch",
+    "paidAmountSimilarity",
+    "paymentReferenceSimilarity",
+    "samePaymentRun",
+    "partialPaymentRatio"
+  ],
+  "split_counts": {
+    "train": {
+      "duplicate": 5,
+      "not_duplicate": 21
+    },
+    "validation": {
+      "duplicate": 7,
+      "not_duplicate": 16
+    },
+    "test": {
+      "duplicate": 5,
+      "not_duplicate": 21
+    }
+  },
+  "selection_policy": "Highest validation duplicate F1, then recall, then fewest false positives; prefer logistic regression on a remaining tie. Predictions require human review.",
+  "selected_model": "random_forest",
+  "configuration_selection": {
+    "logistic_regression": {
+      "selection_metric": "validation_f1",
+      "selected_C": 0.01,
+      "candidates": [
+        {
+          "C": 0.01,
+          "accuracy": 0.6086956521739131,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              14,
+              2
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6666666666666666,
+              "recall": 0.875,
+              "f1-score": 0.7567567567567568,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6086956521739131,
+            "macro avg": {
+              "precision": 0.3333333333333333,
+              "recall": 0.4375,
+              "f1-score": 0.3783783783783784,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.46376811594202894,
+              "recall": 0.6086956521739131,
+              "f1-score": 0.5264394829612221,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.42857142857142855,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "C": 0.1,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.39285714285714285,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "C": 1.0,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.5625,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "C": 10.0,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.5714285714285714,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        }
+      ]
+    },
+    "random_forest": {
+      "selection_metric": "validation_duplicate_f1",
+      "evaluated_candidates": 8,
+      "tie_break_order": [
+        "shallower max_depth",
+        "larger min_samples_leaf",
+        "class_weight=None"
+      ],
+      "selected_parameters": {
+        "max_depth": 2,
+        "min_samples_leaf": 3,
+        "class_weight": "balanced",
+        "n_estimators": 100,
+        "min_samples_split": 4,
+        "max_features": "sqrt",
+        "bootstrap": true,
+        "random_state": 42,
+        "n_jobs": 1
+      },
+      "candidates": [
+        {
+          "max_depth": 2,
+          "min_samples_leaf": 2,
+          "class_weight": null,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.4241071428571428,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 2,
+          "min_samples_leaf": 2,
+          "class_weight": "balanced",
+          "accuracy": 0.6086956521739131,
+          "precision": 0.3333333333333333,
+          "recall": 0.2857142857142857,
+          "f1": 0.3076923076923077,
+          "confusion_matrix": [
+            [
+              12,
+              4
+            ],
+            [
+              5,
+              2
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.7058823529411765,
+              "recall": 0.75,
+              "f1-score": 0.7272727272727273,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.3333333333333333,
+              "recall": 0.2857142857142857,
+              "f1-score": 0.3076923076923077,
+              "support": 7.0
+            },
+            "accuracy": 0.6086956521739131,
+            "macro avg": {
+              "precision": 0.5196078431372549,
+              "recall": 0.5178571428571428,
+              "f1-score": 0.5174825174825175,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.5924978687127025,
+              "recall": 0.6086956521739131,
+              "f1-score": 0.5995743387047735,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.4375,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 2,
+          "min_samples_leaf": 3,
+          "class_weight": null,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.4151785714285714,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 2,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced",
+          "accuracy": 0.5652173913043478,
+          "precision": 0.3333333333333333,
+          "recall": 0.42857142857142855,
+          "f1": 0.375,
+          "confusion_matrix": [
+            [
+              10,
+              6
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.7142857142857143,
+              "recall": 0.625,
+              "f1-score": 0.6666666666666666,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.3333333333333333,
+              "recall": 0.42857142857142855,
+              "f1-score": 0.375,
+              "support": 7.0
+            },
+            "accuracy": 0.5652173913043478,
+            "macro avg": {
+              "precision": 0.5238095238095238,
+              "recall": 0.5267857142857143,
+              "f1-score": 0.5208333333333333,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.5983436853002071,
+              "recall": 0.5652173913043478,
+              "f1-score": 0.5778985507246377,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.42857142857142855,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 3,
+          "min_samples_leaf": 2,
+          "class_weight": null,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.3883928571428571,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 3,
+          "min_samples_leaf": 2,
+          "class_weight": "balanced",
+          "accuracy": 0.5652173913043478,
+          "precision": 0.3333333333333333,
+          "recall": 0.42857142857142855,
+          "f1": 0.375,
+          "confusion_matrix": [
+            [
+              10,
+              6
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.7142857142857143,
+              "recall": 0.625,
+              "f1-score": 0.6666666666666666,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.3333333333333333,
+              "recall": 0.42857142857142855,
+              "f1-score": 0.375,
+              "support": 7.0
+            },
+            "accuracy": 0.5652173913043478,
+            "macro avg": {
+              "precision": 0.5238095238095238,
+              "recall": 0.5267857142857143,
+              "f1-score": 0.5208333333333333,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.5983436853002071,
+              "recall": 0.5652173913043478,
+              "f1-score": 0.5778985507246377,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.4375,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 3,
+          "min_samples_leaf": 3,
+          "class_weight": null,
+          "accuracy": 0.6956521739130435,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "confusion_matrix": [
+            [
+              16,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.6956521739130435,
+              "recall": 1.0,
+              "f1-score": 0.8205128205128205,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 7.0
+            },
+            "accuracy": 0.6956521739130435,
+            "macro avg": {
+              "precision": 0.34782608695652173,
+              "recall": 0.5,
+              "f1-score": 0.41025641025641024,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.4839319470699433,
+              "recall": 0.6956521739130435,
+              "f1-score": 0.5707915273132664,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.4598214285714286,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        },
+        {
+          "max_depth": 3,
+          "min_samples_leaf": 3,
+          "class_weight": "balanced",
+          "accuracy": 0.5652173913043478,
+          "precision": 0.3333333333333333,
+          "recall": 0.42857142857142855,
+          "f1": 0.375,
+          "confusion_matrix": [
+            [
+              10,
+              6
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "classification_report": {
+            "not_duplicate": {
+              "precision": 0.7142857142857143,
+              "recall": 0.625,
+              "f1-score": 0.6666666666666666,
+              "support": 16.0
+            },
+            "duplicate": {
+              "precision": 0.3333333333333333,
+              "recall": 0.42857142857142855,
+              "f1-score": 0.375,
+              "support": 7.0
+            },
+            "accuracy": 0.5652173913043478,
+            "macro avg": {
+              "precision": 0.5238095238095238,
+              "recall": 0.5267857142857143,
+              "f1-score": 0.5208333333333333,
+              "support": 23.0
+            },
+            "weighted avg": {
+              "precision": 0.5983436853002071,
+              "recall": 0.5652173913043478,
+              "f1-score": 0.5778985507246377,
+              "support": 23.0
+            }
+          },
+          "roc_auc": 0.4017857142857143,
+          "roc_auc_warning": "ROC-AUC is unstable for this very small evaluation split."
+        }
+      ]
+    }
+  },
+  "validation": {
+    "logistic_regression": {
+      "metrics": {
+        "confusion_matrix": [
+          [
+            14,
+            2
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "accuracy": 0.6086956521739131,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.42857142857142855,
+        "average_precision": 0.2837973068015085
+      },
+      "predictions": [
+        {
+          "pair_id": "PAIR-00003",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4762305688601286
+        },
+        {
+          "pair_id": "PAIR-00004",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47769036541416604
+        },
+        {
+          "pair_id": "PAIR-00005",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4768321850964252
+        },
+        {
+          "pair_id": "PAIR-00006",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4745254714320631
+        },
+        {
+          "pair_id": "PAIR-00007",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4743596822335335
+        },
+        {
+          "pair_id": "PAIR-00008",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4765291222234396
+        },
+        {
+          "pair_id": "PAIR-00018",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4766828978190872
+        },
+        {
+          "pair_id": "PAIR-00019",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47503652739788943
+        },
+        {
+          "pair_id": "PAIR-00022",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4769814765134372
+        },
+        {
+          "pair_id": "PAIR-00026",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4754887518151005
+        },
+        {
+          "pair_id": "PAIR-00027",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4747380610915271
+        },
+        {
+          "pair_id": "PAIR-00035",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4981397669120779
+        },
+        {
+          "pair_id": "PAIR-00037",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4733951891198034
+        },
+        {
+          "pair_id": "PAIR-00038",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.49783604830796724
+        },
+        {
+          "pair_id": "PAIR-00041",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5004700044347945
+        },
+        {
+          "pair_id": "PAIR-00045",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47893920334680934
+        },
+        {
+          "pair_id": "PAIR-00051",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5156995538783006
+        },
+        {
+          "pair_id": "PAIR-00053",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4832176392083002
+        },
+        {
+          "pair_id": "PAIR-00060",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4664004264655291
+        },
+        {
+          "pair_id": "PAIR-00061",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4575338619120421
+        },
+        {
+          "pair_id": "PAIR-00063",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.459655276622712
+        },
+        {
+          "pair_id": "PAIR-00084",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4724368185756592
+        },
+        {
+          "pair_id": "PAIR-00086",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47279847949827725
+        }
+      ]
+    },
+    "random_forest": {
+      "metrics": {
+        "confusion_matrix": [
+          [
+            10,
+            6
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "accuracy": 0.5652173913043478,
+        "precision": 0.3333333333333333,
+        "recall": 0.42857142857142855,
+        "f1": 0.375,
+        "roc_auc": 0.42857142857142855,
+        "average_precision": 0.3133200648680525
+      },
+      "predictions": [
+        {
+          "pair_id": "PAIR-00003",
+          "actual": "duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5236067949078782
+        },
+        {
+          "pair_id": "PAIR-00004",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4249556196297681
+        },
+        {
+          "pair_id": "PAIR-00005",
+          "actual": "duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5073551854062689
+        },
+        {
+          "pair_id": "PAIR-00006",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4116598529609364
+        },
+        {
+          "pair_id": "PAIR-00007",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.3961966008707494
+        },
+        {
+          "pair_id": "PAIR-00008",
+          "actual": "duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5236067949078782
+        },
+        {
+          "pair_id": "PAIR-00018",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5073551854062689
+        },
+        {
+          "pair_id": "PAIR-00019",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.43779904710013057
+        },
+        {
+          "pair_id": "PAIR-00022",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5073551854062689
+        },
+        {
+          "pair_id": "PAIR-00026",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4215474375985211
+        },
+        {
+          "pair_id": "PAIR-00027",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.43613238043346386
+        },
+        {
+          "pair_id": "PAIR-00035",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5346394974994046
+        },
+        {
+          "pair_id": "PAIR-00037",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.44361955992064334
+        },
+        {
+          "pair_id": "PAIR-00038",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5508911070010141
+        },
+        {
+          "pair_id": "PAIR-00041",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5878802117644996
+        },
+        {
+          "pair_id": "PAIR-00045",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.46744936096754963
+        },
+        {
+          "pair_id": "PAIR-00051",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.6041545624138502
+        },
+        {
+          "pair_id": "PAIR-00053",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.3881007466475733
+        },
+        {
+          "pair_id": "PAIR-00060",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4082035612306509
+        },
+        {
+          "pair_id": "PAIR-00061",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.3738280519360241
+        },
+        {
+          "pair_id": "PAIR-00063",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.48719491615195926
+        },
+        {
+          "pair_id": "PAIR-00084",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.42248036578144926
+        },
+        {
+          "pair_id": "PAIR-00086",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4469528932539767
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "The 90 candidate cases are synthetic, not a representative real-world sample.",
+    "Five opposite-label feature-vector collision groups make some outcomes indistinguishable.",
+    "Seven instalment cases use same-day payments.",
+    "currencyMatch is true for every eligible feature row.",
+    "paymentReferenceSimilarity and samePaymentRun contain missing values.",
+    "Evidence is synthetic ground truth, not independently verified bank or authorization evidence.",
+    "Neither real-world prevalence nor model calibration is established.",
+    "The 26-row test split has only five duplicates; metrics are unstable and are not production accuracy.",
+    "The final dataset is identical to the earlier 90-case pilot, not an independent sample."
+  ],
+  "test": {
+    "logistic_regression": {
+      "metrics": {
+        "confusion_matrix": [
+          [
+            20,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "accuracy": 0.7692307692307693,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.3238095238095239,
+        "average_precision": 0.23275362318840578
+      },
+      "predictions": [
+        {
+          "pair_id": "PAIR-00002",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47354437846775416
+        },
+        {
+          "pair_id": "PAIR-00009",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.49783604830796724
+        },
+        {
+          "pair_id": "PAIR-00011",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4832288519448998
+        },
+        {
+          "pair_id": "PAIR-00015",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.49409154333221866
+        },
+        {
+          "pair_id": "PAIR-00017",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4958866878566648
+        },
+        {
+          "pair_id": "PAIR-00021",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4745254714320631
+        },
+        {
+          "pair_id": "PAIR-00025",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4768321850964252
+        },
+        {
+          "pair_id": "PAIR-00028",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.49573708779055303
+        },
+        {
+          "pair_id": "PAIR-00029",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4754887518151005
+        },
+        {
+          "pair_id": "PAIR-00030",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4754887518151005
+        },
+        {
+          "pair_id": "PAIR-00031",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4961903923137589
+        },
+        {
+          "pair_id": "PAIR-00032",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47601791654183595
+        },
+        {
+          "pair_id": "PAIR-00036",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47533950298962424
+        },
+        {
+          "pair_id": "PAIR-00039",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4744351221977786
+        },
+        {
+          "pair_id": "PAIR-00040",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4928100297170748
+        },
+        {
+          "pair_id": "PAIR-00043",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4891186479808446
+        },
+        {
+          "pair_id": "PAIR-00048",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4950613868994486
+        },
+        {
+          "pair_id": "PAIR-00052",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5079021168082156
+        },
+        {
+          "pair_id": "PAIR-00056",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47502103683935726
+        },
+        {
+          "pair_id": "PAIR-00057",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.49266964510014494
+        },
+        {
+          "pair_id": "PAIR-00058",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.48294872439853237
+        },
+        {
+          "pair_id": "PAIR-00059",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.46462044556409265
+        },
+        {
+          "pair_id": "PAIR-00064",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4821879690491495
+        },
+        {
+          "pair_id": "PAIR-00079",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47234650954851315
+        },
+        {
+          "pair_id": "PAIR-00087",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4724368185756592
+        },
+        {
+          "pair_id": "PAIR-00090",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4940960451078028
+        }
+      ]
+    },
+    "random_forest": {
+      "metrics": {
+        "confusion_matrix": [
+          [
+            16,
+            5
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "accuracy": 0.6923076923076923,
+        "precision": 0.2857142857142857,
+        "recall": 0.4,
+        "f1": 0.3333333333333333,
+        "roc_auc": 0.5333333333333334,
+        "average_precision": 0.32291316526610647
+      },
+      "predictions": [
+        {
+          "pair_id": "PAIR-00002",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.44361955992064334
+        },
+        {
+          "pair_id": "PAIR-00009",
+          "actual": "duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5508911070010141
+        },
+        {
+          "pair_id": "PAIR-00011",
+          "actual": "duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5484676390431032
+        },
+        {
+          "pair_id": "PAIR-00015",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4491108317207388
+        },
+        {
+          "pair_id": "PAIR-00017",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.44411083172073873
+        },
+        {
+          "pair_id": "PAIR-00021",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4116598529609364
+        },
+        {
+          "pair_id": "PAIR-00025",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5073551854062689
+        },
+        {
+          "pair_id": "PAIR-00028",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4424441650540721
+        },
+        {
+          "pair_id": "PAIR-00029",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4215474375985211
+        },
+        {
+          "pair_id": "PAIR-00030",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4215474375985211
+        },
+        {
+          "pair_id": "PAIR-00031",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.46341669252659956
+        },
+        {
+          "pair_id": "PAIR-00032",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.49413426743535077
+        },
+        {
+          "pair_id": "PAIR-00036",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4198807709318544
+        },
+        {
+          "pair_id": "PAIR-00039",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4151598529609364
+        },
+        {
+          "pair_id": "PAIR-00040",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4554018678260162
+        },
+        {
+          "pair_id": "PAIR-00043",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5379667415487847
+        },
+        {
+          "pair_id": "PAIR-00048",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5499509861053976
+        },
+        {
+          "pair_id": "PAIR-00052",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5634035825285824
+        },
+        {
+          "pair_id": "PAIR-00056",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4340290624837836
+        },
+        {
+          "pair_id": "PAIR-00057",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.454159415017387
+        },
+        {
+          "pair_id": "PAIR-00058",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4800368585662701
+        },
+        {
+          "pair_id": "PAIR-00059",
+          "actual": "not_duplicate",
+          "predicted": "duplicate",
+          "duplicate_probability": 0.5184696231700875
+        },
+        {
+          "pair_id": "PAIR-00064",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4963824646285946
+        },
+        {
+          "pair_id": "PAIR-00079",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.4259803657814494
+        },
+        {
+          "pair_id": "PAIR-00087",
+          "actual": "duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.42248036578144926
+        },
+        {
+          "pair_id": "PAIR-00090",
+          "actual": "not_duplicate",
+          "predicted": "not_duplicate",
+          "duplicate_probability": 0.47341669252659957
+        }
+      ]
+    }
+  },
+  "model_artifacts": {
+    "logistic_regression": {
+      "path": "benchmarks\\results\\duplicate_payment_logistic_regression_v2_90case.joblib",
+      "sha256": "7210268ececc878037745c68cacf10abfc4450ed7d1c2b317f217ac44f2fbcc3"
+    },
+    "random_forest": {
+      "path": "benchmarks\\results\\duplicate_payment_random_forest_v2_90case.joblib",
+      "sha256": "9ae39c6a76f51727bdcddf3acbb68ee026d1ca806139da49a026b4f4fda89386"
+    }
+  }
+}

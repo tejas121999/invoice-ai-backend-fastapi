@@ -6,14 +6,16 @@ from app.core.security import get_current_user
 from app.models.user import User
 from app.schemas.payment_schema import (
     PaymentCreateRequest,
+    PaymentCreateResponse,
+    PaymentConflictResponse,
     PaymentResponse,
-    PaymentStatusUpdateRequest,
+    PaymentVoidRequest,
 )
 from app.services.payment_service import (
-    create_payment_attempt,
+    record_payment,
     get_payment_service,
     list_invoice_payments_service,
-    update_payment_status,
+    void_payment,
 )
 
 
@@ -43,8 +45,14 @@ def list_invoice_payments(
 
 @router.post(
     "/api/invoices/{invoice_id}/payments",
-    response_model=PaymentResponse,
+    response_model=PaymentCreateResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        409: {
+            "model": PaymentConflictResponse,
+            "description": "Overpayment confirmation required or idempotency conflict",
+        }
+    },
 )
 def create_invoice_payment(
     invoice_id: int,
@@ -52,32 +60,33 @@ def create_invoice_payment(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return create_payment_attempt(
+    result = record_payment(
         db,
         invoice_id=invoice_id,
         amount=payload.amount,
         currency=payload.currency,
+        payment_date=payload.payment_date,
         idempotency_key=payload.idempotency_key,
         authenticated_user_id=current_user.id,
         payment_reference=payload.payment_reference,
+        confirm_overpayment=payload.confirm_overpayment,
     )
+    return {
+        "payment": result.payment,
+        "allocation": result.payment.allocations[0],
+        "duplicate_warnings": result.duplicate_warnings,
+        "overpayment_warning": result.overpayment_warning,
+        "invoice_summary": result.invoice_summary,
+    }
 
 
-@router.patch(
-    "/api/payments/{payment_id}/status",
-    response_model=PaymentResponse,
-)
-def update_invoice_payment_status(
+@router.post("/api/payments/{payment_id}/void", response_model=PaymentResponse)
+def void_invoice_payment(
     payment_id: int,
-    payload: PaymentStatusUpdateRequest,
+    payload: PaymentVoidRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return update_payment_status(
-        db,
-        payment_id,
-        payload.status,
-        authenticated_user_id=current_user.id,
-        payment_reference=payload.payment_reference,
-        failure_reason=payload.failure_reason,
+    return void_payment(
+        db, payment_id, reason=payload.reason, authenticated_user_id=current_user.id
     )

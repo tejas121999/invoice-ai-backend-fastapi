@@ -1,8 +1,27 @@
+from decimal import Decimal
+
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.extracted_invoice import ExtractedInvoiceData
 from app.models.payment import Payment
 from app.models.payment_allocation import PaymentAllocation
+
+
+def create_payment_allocation(
+    db: Session,
+    *,
+    payment_id: int,
+    invoice_id: int,
+    allocated_amount: Decimal,
+) -> PaymentAllocation:
+    allocation = PaymentAllocation(
+        paymentId=payment_id,
+        invoiceId=invoice_id,
+        allocatedAmount=allocated_amount,
+    )
+    db.add(allocation)
+    db.flush()
+    return allocation
 
 
 def get_payment_allocation_by_id(
@@ -83,10 +102,10 @@ def get_payment_allocation_pair_details(
         )
 
 
-def get_successful_payment_allocations(
+def get_active_payment_allocations(
     db: Session,
 ) -> list[PaymentAllocation]:
-    """Return allocations whose associated payment currently settled successfully."""
+    """Return allocation candidates belonging to non-voided payments."""
     with db.no_autoflush:
         return (
             db.query(PaymentAllocation)
@@ -96,7 +115,7 @@ def get_successful_payment_allocations(
                 joinedload(PaymentAllocation.payment).joinedload(Payment.invoice),
             )
             .filter(
-                Payment.status == "successful",
+                Payment.voidedAt.is_(None),
                 PaymentAllocation.allocatedAmount > 0,
                 PaymentAllocation.allocatedAmount <= Payment.amount,
             )
@@ -105,28 +124,28 @@ def get_successful_payment_allocations(
         )
 
 
-def get_invoice_currencies_by_ids(
+def get_invoice_extractions_by_ids(
     db: Session,
     invoice_ids: list[int],
-) -> dict[int, str | None]:
-    """Load available extracted invoice currencies without per-allocation queries."""
+) -> dict[int, ExtractedInvoiceData]:
+    """Load invoice extractions without per-allocation queries."""
     unique_ids = sorted(set(invoice_ids))
     if not unique_ids:
         return {}
 
     with db.no_autoflush:
         rows = (
-            db.query(ExtractedInvoiceData.invoiceId, ExtractedInvoiceData.currency)
+            db.query(ExtractedInvoiceData)
             .filter(ExtractedInvoiceData.invoiceId.in_(unique_ids))
             .order_by(ExtractedInvoiceData.id)
             .all()
         )
-    currencies: dict[int, str | None] = {}
-    for invoice_id, currency in rows:
-        currencies.setdefault(invoice_id, currency)
-    return currencies
+    extractions: dict[int, ExtractedInvoiceData] = {}
+    for extraction in rows:
+        extractions.setdefault(extraction.invoiceId, extraction)
+    return extractions
 
 
 get_allocation_by_id = get_payment_allocation_by_id
 get_allocation_details = get_payment_allocation_details
-get_eligible_allocations = get_successful_payment_allocations
+get_eligible_allocations = get_active_payment_allocations

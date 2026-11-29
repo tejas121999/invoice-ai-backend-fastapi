@@ -3,8 +3,10 @@ from datetime import datetime
 from sqlalchemy import (
     CheckConstraint,
     Column,
+    Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -23,9 +25,21 @@ class Payment(Base):
             "status IN ('pending', 'successful', 'failed')",
             name="ck_payments_status_valid",
         ),
+        CheckConstraint(
+            '("voidedAt" IS NULL AND "voidedBy" IS NULL '
+            'AND "voidReason" IS NULL) OR '
+            '("voidedAt" IS NOT NULL AND "voidedBy" IS NOT NULL '
+            'AND "voidReason" IS NOT NULL)',
+            name="ck_payments_void_state_consistent",
+        ),
         UniqueConstraint(
             "idempotencyKey",
             name="uq_payments_idempotency_key",
+        ),
+        Index(
+            "ix_payments_invoiceId_voidedAt",
+            "invoiceId",
+            "voidedAt",
         ),
     )
 
@@ -33,18 +47,19 @@ class Payment(Base):
     invoiceId = Column(
         "invoiceId",
         Integer,
-        ForeignKey("invoices.id", ondelete="CASCADE", onupdate="CASCADE"),
+        ForeignKey("invoices.id", ondelete="RESTRICT", onupdate="CASCADE"),
         nullable=False,
     )
     amount = Column(Numeric(14, 2), nullable=False)
     currency = Column(String(8), nullable=False)
-    status = Column(String(32), nullable=False, default="pending")
+    status = Column(String(32), nullable=True)
     idempotencyKey = Column(
         "idempotencyKey",
         String(100),
         nullable=False,
     )
     paymentReference = Column("paymentReference", String(128))
+    paymentDate = Column("paymentDate", Date, nullable=True, index=True)
     paymentRunId = Column("paymentRunId", String(128), nullable=True)
     failureReason = Column("failureReason", String(500))
     createdBy = Column(
@@ -61,6 +76,14 @@ class Payment(Base):
         default=datetime.utcnow,
     )
     successfulAt = Column("successfulAt", DateTime)
+    voidedAt = Column("voidedAt", DateTime, nullable=True)
+    voidedBy = Column(
+        "voidedBy",
+        Integer,
+        ForeignKey("users.id", ondelete="RESTRICT", onupdate="CASCADE"),
+        nullable=True,
+    )
+    voidReason = Column("voidReason", String(500), nullable=True)
     createdAt = Column(
         "createdAt",
         DateTime,
@@ -77,6 +100,7 @@ class Payment(Base):
 
     invoice = relationship("Invoice", back_populates="payments")
     creator = relationship("User", foreign_keys=[createdBy])
+    voider = relationship("User", foreign_keys=[voidedBy])
     allocations = relationship(
         "PaymentAllocation",
         back_populates="payment",

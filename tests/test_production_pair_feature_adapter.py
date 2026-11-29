@@ -2,6 +2,7 @@ import unittest
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 import joblib
 from fastapi import HTTPException
@@ -28,8 +29,10 @@ from app.services.pair_feature_engineering_service import (
 )
 from app.services.production_pair_feature_adapter import (
     APPROVED_FEATURE_NAMES,
+    _production_payment_record,
     generate_production_pair_features,
 )
+from app.services.duplicate_payment_prediction_service import predict_duplicate_payment
 
 
 FORBIDDEN_FEATURES = {
@@ -167,7 +170,7 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
             totalAmount=total_amount,
             currency=currency,
             extractedFieldsJson=extracted_fields,
-            reviewedFieldsJson={},
+            reviewedFieldsJson={"currency": currency, "totalAmount": str(total_amount)},
             reviewedData={},
             isReviewed=True,
         )
@@ -180,24 +183,18 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
         amount: Decimal,
         reference: str | None,
         payment_run_id: str | None,
-        status: str = "successful",
     ) -> Payment:
         return Payment(
             invoiceId=invoice.id,
             amount=amount,
             currency="INR",
-            status=status,
             idempotencyKey=key,
             createdBy=self.user.id,
             paymentReference=reference,
             paymentRunId=payment_run_id,
             attemptedAt=datetime(2026, 11, 20, 8, 0),
             statusUpdatedAt=datetime(2026, 11, 20, 8, 0),
-            successfulAt=(
-                datetime(2026, 11, 20, 8, 0)
-                if status == "successful"
-                else None
-            ),
+            paymentDate=date(2026, 11, 20),
         )
 
     @staticmethod
@@ -369,6 +366,17 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
 
         self.assertEqual(self.generate()["features"], expected)
 
+    def test_active_pair_prediction_and_legacy_timestamp_feature_parity(self):
+        before = self.generate()["features"]
+        self.payment_a.successfulAt = datetime(2026, 11, 25, 16)
+        self.db.commit()
+        self.assertEqual(self.generate()["features"], before)
+        result = predict_duplicate_payment(
+            self.db, self.allocation_a.id, self.allocation_b.id
+        )
+        self.assertEqual(result["features"], before)
+        self.assertEqual(len(result["features"]), 13)
+
     def test_reviewed_fields_take_precedence_over_extracted_fields(self):
         self.extraction_a.reviewedFieldsJson = {
             "vendorName": "Reviewed Vendor",
@@ -381,6 +389,7 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
         self.extraction_a.reviewedData = dict(self.extraction_a.reviewedFieldsJson)
         self.extraction_a.currency = "USD"
         self.extraction_b.currency = "USD"
+        self.extraction_b.reviewedFieldsJson = {"currency": "USD", "totalAmount": "200.00"}
         self.payment_a.currency = "USD"
         self.payment_b.currency = "USD"
         self.db.commit()
@@ -428,26 +437,118 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
         self.assertIsNone(result["features"]["paymentTermsSimilarity"])
         self.assertIn("paymentTermsSimilarity", result["missing_feature_inputs"])
 
-    def test_missing_invoice_amount_preserves_missing_values(self):
+    def test_missing_reviewed_invoice_amount_is_rejected(self):
         self.remove_extraction_field(self.extraction_a, "totalAmount")
+        with self.assertRaises(HTTPException) as error:
+            self.generate()
+        self.assertEqual(error.exception.status_code, 400)
+        self.assertIn("total", error.exception.detail.lower())
 
+    def test_ocr_total_is_not_substituted_and_invalid_reviewed_values_rejected(self):
+        for value in (None, "NaN", "Infinity", "0", "-1"):
+            fields = {"currency": "INR"}
+            if value is not None:
+                fields["totalAmount"] = value
+            self.extraction_a.reviewedFieldsJson = fields
+            self.extraction_a.reviewedData = {}
+            self.db.commit()
+            with self.subTest(value=value), self.assertRaises(HTTPException) as error:
+                self.generate()
+            self.assertEqual(error.exception.status_code, 400)
+            self.assertIn("total", error.exception.detail.lower())
+
+    def test_invoice_aggregates_match_training_and_exclude_voided_allocations(self):
+        extra_payment = self.make_payment(
+            self.invoice_a, key="extra-payment", amount=Decimal("25.00"),
+            reference="EXTRA", payment_run_id=None,
+        )
+        self.db.add(extra_payment)
+        self.db.flush()
+        extra = self.make_allocation(extra_payment, self.invoice_a, Decimal("25.00"))
+        self.db.add(extra)
+        self.db.commit()
         features = self.generate()["features"]
+        self.assertEqual(features["paidAmountSimilarity"], 0.6)
+        same_invoice = generate_production_pair_features(self.db, self.allocation_a.id, extra.id)
+        self.assertTrue(same_invoice["features"]["paidAmountMatch"])
+        self.assertEqual(same_invoice["features"]["partialPaymentRatio"], 0.5)
+        user_id = self.user.id
+        extra_payment.voidedAt = datetime(2026, 11, 29, 12)
+        extra_payment.voidedBy = user_id
+        extra_payment.voidReason = "Incorrect entry"
+        self.db.commit()
+        self.assertEqual(self.generate()["features"]["paidAmountSimilarity"], 0.8)
+        self.assertIsNotNone(self.db.get(PaymentAllocation, extra.id))
 
+    def test_invalid_active_sibling_allocation_rejects_features(self):
+        extra_payment = self.make_payment(
+            self.invoice_a, key="legacy-extra", amount=Decimal("25.00"),
+            reference=None, payment_run_id=None,
+        )
+        extra_payment.status = "failed"
+        self.db.add(extra_payment)
+        self.db.flush()
+        self.db.add(self.make_allocation(extra_payment, self.invoice_a, Decimal("25.00")))
+        self.db.commit()
+        with self.assertRaises(HTTPException) as error:
+            self.generate()
+        self.assertEqual(error.exception.status_code, 400)
+        self.assertIn("invalid active", error.exception.detail["message"])
+
+    def test_missing_optional_values_work_with_both_saved_models(self):
+        self.payment_a.paymentReference = None
+        self.payment_b.paymentReference = None
+        self.payment_a.paymentRunId = None
+        self.payment_b.paymentRunId = None
+        self.remove_extraction_field(self.extraction_a, "paymentTerms")
+        self.remove_extraction_field(self.extraction_a, "invoiceDate")
+        result = predict_duplicate_payment(self.db, self.allocation_a.id, self.allocation_b.id)
+        self.assertIsNone(result["features"]["paymentReferenceSimilarity"])
+        self.assertIsNone(result["features"]["samePaymentRun"])
+        self.assertIsNone(result["features"]["dateDifferenceDays"])
+        for model in ("logistic_regression", "random_forest"):
+            self.assertEqual(result[model]["model_metadata"]["feature_count"], 13)
+
+    def test_exact_reviewed_amounts_and_normalized_currency(self):
+        self.extraction_a.reviewedFieldsJson = {"currency": " inr ", "totalAmount": "999999999999.98"}
+        self.extraction_b.reviewedFieldsJson = {"currency": "INR", "totalAmount": "999999999999.99"}
+        self.db.commit()
+        features = self.generate()["features"]
+        self.assertTrue(features["currencyMatch"])
         self.assertFalse(features["exactAmountMatch"])
-        self.assertIsNone(features["amountDifference"])
-        self.assertIsNone(features["amountSimilarity"])
-        self.assertIsNone(features["partialPaymentRatio"])
+        self.assertEqual(features["amountDifference"], Decimal("0.01"))
 
-    def test_missing_currency_preserves_approved_behavior(self):
+    def test_payment_date_maps_to_selected_payment_but_is_not_an_invoice_date_feature(self):
+        before = self.generate()["features"]
+        self.payment_a.paymentDate = date(2026, 11, 19)
+        self.db.commit()
+        mapped = _production_payment_record(self.allocation_a, "p", "i")
+        self.assertEqual(mapped.payment_date, date(2026, 11, 19))
+        self.assertEqual(self.generate()["features"]["dateDifferenceDays"], before["dateDifferenceDays"])
+
+    def test_missing_reviewed_currency_rejects_pair(self):
         self.remove_extraction_field(self.extraction_a, "currency")
+        with self.assertRaises(HTTPException) as error:
+            self.generate()
+        self.assertEqual(error.exception.status_code, 400)
 
-        features = self.generate()["features"]
-
-        self.assertFalse(features["exactAmountMatch"])
-        self.assertIsNone(features["amountDifference"])
-        self.assertIsNone(features["amountSimilarity"])
-        self.assertFalse(features["currencyMatch"])
-        self.assertIsNone(features["partialPaymentRatio"])
+    def test_ineligible_pairs_never_reach_feature_formulas(self):
+        for scenario in ("legacy", "missing-date", "future-date", "same-allocation"):
+            with self.subTest(scenario=scenario):
+                self.payment_a.status = "failed" if scenario == "legacy" else None
+                self.payment_a.paymentDate = (
+                    None if scenario == "missing-date" else
+                    date(2999, 1, 1) if scenario == "future-date" else date(2026, 11, 20)
+                )
+                self.db.commit()
+                second_id = self.allocation_a.id if scenario == "same-allocation" else self.allocation_b.id
+                with patch("app.services.production_pair_feature_adapter.generate_invoice_pair_features") as invoice_features, \
+                     patch("app.services.production_pair_feature_adapter.generate_payment_pair_features") as payment_features:
+                    with self.assertRaises(HTTPException) as error:
+                        generate_production_pair_features(self.db, self.allocation_a.id, second_id)
+                    self.assertEqual(error.exception.status_code, 400)
+                    invoice_features.assert_not_called()
+                    payment_features.assert_not_called()
 
     def test_missing_payment_reference_returns_none(self):
         self.payment_a.paymentReference = None
@@ -472,6 +573,7 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
         self.allocation_b.allocatedAmount = Decimal("80.00")
         self.extraction_a.totalAmount = Decimal("200.00")
         self.extraction_b.totalAmount = Decimal("160.00")
+        self.extraction_b.reviewedFieldsJson = {"currency": "INR", "totalAmount": "160.00"}
         self.db.commit()
 
         self.assertEqual(
@@ -479,25 +581,19 @@ class ProductionPairFeatureAdapterTests(unittest.TestCase):
             0.25,
         )
 
-    def test_pending_payment_is_rejected(self):
-        self.payment_a.status = "pending"
-        self.payment_a.successfulAt = None
+    def test_voided_payment_is_rejected(self):
+        self.payment_a.voidedBy = self.user.id
+        self.payment_a.voidReason = "Incorrect entry"
+        self.payment_a.voidedAt = datetime(2026, 11, 29, 12)
         self.db.commit()
 
         with self.assertRaises(HTTPException) as error:
             self.generate()
 
         self.assertEqual(error.exception.status_code, 400)
-
-    def test_failed_payment_is_rejected(self):
-        self.payment_a.status = "failed"
-        self.payment_a.successfulAt = None
-        self.db.commit()
-
-        with self.assertRaises(HTTPException) as error:
-            self.generate()
-
-        self.assertEqual(error.exception.status_code, 400)
+        with self.assertRaises(HTTPException) as prediction_error:
+            predict_duplicate_payment(self.db, self.allocation_a.id, self.allocation_b.id)
+        self.assertEqual(prediction_error.exception.status_code, 400)
 
     def test_missing_allocation_is_rejected(self):
         with self.assertRaises(HTTPException) as error:

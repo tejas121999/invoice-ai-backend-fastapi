@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -60,13 +60,11 @@ class PaymentAllocationServiceTests(unittest.TestCase):
             self.first_invoice,
             "successful-1",
             amount=Decimal("200.00"),
-            status="successful",
         )
         self.second_payment = self.make_payment(
             self.second_invoice,
             "successful-2",
             amount=Decimal("150.00"),
-            status="successful",
         )
         self.db.add_all([self.first_payment, self.second_payment])
         self.db.flush()
@@ -110,6 +108,7 @@ class PaymentAllocationServiceTests(unittest.TestCase):
             totalAmount=Decimal("500.00"),
             currency=currency,
             isReviewed=True,
+            reviewedFieldsJson={"currency": currency, "totalAmount": "500.00"},
         )
 
     def make_payment(
@@ -119,22 +118,16 @@ class PaymentAllocationServiceTests(unittest.TestCase):
         *,
         amount: Decimal = Decimal("100.00"),
         currency: str = "INR",
-        status: str = "successful",
     ) -> Payment:
         return Payment(
             invoiceId=invoice.id,
             amount=amount,
             currency=currency,
-            status=status,
             idempotencyKey=key,
             createdBy=self.user.id,
             attemptedAt=datetime(2026, 11, 29, 8, 0),
             statusUpdatedAt=datetime(2026, 11, 29, 8, 0),
-            successfulAt=(
-                datetime(2026, 11, 29, 8, 0)
-                if status == "successful"
-                else None
-            ),
+            paymentDate=date(2026, 11, 28),
         )
 
     @staticmethod
@@ -261,9 +254,11 @@ class PaymentAllocationServiceTests(unittest.TestCase):
             first_validation["errors"],
         )
 
-    def test_lists_only_eligible_allocations_with_successful_payments(self):
-        self.first_payment.status = "pending"
-        self.first_payment.successfulAt = None
+    def test_lists_active_but_excludes_voided_payments(self):
+        self.assertEqual(len(list_eligible_allocations_service(self.db)), 2)
+        self.first_payment.voidedBy = self.user.id
+        self.first_payment.voidReason = "Incorrect entry"
+        self.first_payment.voidedAt = datetime(2026, 11, 29, 12)
         self.db.commit()
 
         allocations = list_eligible_allocations_service(self.db)
@@ -273,9 +268,10 @@ class PaymentAllocationServiceTests(unittest.TestCase):
             [self.second_allocation.id],
         )
 
-    def test_rejects_pending_payment(self):
-        self.first_payment.status = "pending"
-        self.first_payment.successfulAt = None
+    def test_rejects_voided_payment(self):
+        self.first_payment.voidedBy = self.user.id
+        self.first_payment.voidReason = "Incorrect entry"
+        self.first_payment.voidedAt = datetime(2026, 11, 29, 12)
         self.db.commit()
 
         result = get_validated_payment_allocation_pair(
@@ -284,32 +280,32 @@ class PaymentAllocationServiceTests(unittest.TestCase):
             self.second_allocation.id,
         )
 
-        self.assertFalse(result["validations"][0]["payment_successful"])
+        self.assertFalse(result["validations"][0]["payment_active"])
         self.assertFalse(result["validations"][0]["eligible"])
+        reverse = get_validated_payment_allocation_pair(
+            self.db, self.second_allocation.id, self.first_allocation.id
+        )
+        self.assertFalse(reverse["eligible"])
+        self.assertIsNotNone(self.db.get(PaymentAllocation, self.first_allocation.id))
 
-    def test_rejects_failed_payment(self):
-        self.first_payment.status = "failed"
-        self.first_payment.successfulAt = None
-        self.db.commit()
-
+    def test_accepts_active_payment(self):
         result = get_validated_payment_allocation_pair(
             self.db,
             self.first_allocation.id,
             self.second_allocation.id,
         )
 
-        self.assertFalse(result["validations"][0]["payment_successful"])
-        self.assertFalse(result["eligible"])
-
-    def test_accepts_successful_payment(self):
-        result = get_validated_payment_allocation_pair(
-            self.db,
-            self.first_allocation.id,
-            self.second_allocation.id,
-        )
-
-        self.assertTrue(result["validations"][0]["payment_successful"])
+        self.assertTrue(result["validations"][0]["payment_active"])
         self.assertTrue(result["validations"][0]["eligible"])
+
+    def test_legacy_status_payments_are_ineligible(self):
+        for legacy_status in ("pending", "failed", "successful"):
+            self.first_payment.status = legacy_status
+            self.db.commit()
+            self.assertNotIn(self.first_allocation, list_eligible_allocations_service(self.db))
+            for ids in ((self.first_allocation.id, self.second_allocation.id),
+                        (self.second_allocation.id, self.first_allocation.id)):
+                self.assertFalse(get_validated_payment_allocation_pair(self.db, *ids)["eligible"])
 
     def test_rejects_non_positive_allocation_amount(self):
         for amount in (Decimal("0.00"), Decimal("-0.01")):
@@ -349,7 +345,7 @@ class PaymentAllocationServiceTests(unittest.TestCase):
         self.assertFalse(result["eligible"])
 
     def test_rejects_currency_mismatch_when_invoice_currency_exists(self):
-        self.first_extraction.currency = "USD"
+        self.first_extraction.reviewedFieldsJson = {"currency": "USD"}
         self.db.commit()
 
         result = get_validated_payment_allocation_pair(
@@ -360,6 +356,74 @@ class PaymentAllocationServiceTests(unittest.TestCase):
 
         self.assertFalse(result["validations"][0]["currency_valid"])
         self.assertFalse(result["eligible"])
+
+    def test_missing_unreviewed_or_mismatched_reviewed_currency_is_rejected(self):
+        for reviewed, fields in ((False, {"currency": "INR"}), (True, {}),
+                                 (True, {"currency": "USD"})):
+            self.first_extraction.isReviewed = reviewed
+            self.first_extraction.reviewedFieldsJson = fields
+            self.db.commit()
+            self.assertNotIn(self.first_allocation, list_eligible_allocations_service(self.db))
+            self.assertFalse(get_validated_payment_allocation_pair(
+                self.db, self.first_allocation.id, self.second_allocation.id
+            )["eligible"])
+
+    def test_missing_and_future_payment_dates_are_rejected(self):
+        for value in (None, date.today() + timedelta(days=1)):
+            self.first_payment.paymentDate = value
+            self.db.commit()
+            self.assertNotIn(self.first_allocation, list_eligible_allocations_service(self.db))
+            self.assertFalse(get_validated_payment_allocation_pair(
+                self.db, self.first_allocation.id, self.second_allocation.id
+            )["eligible"])
+
+    def test_same_allocation_cannot_form_a_pair(self):
+        result = get_validated_payment_allocation_pair(
+            self.db, self.first_allocation.id, self.first_allocation.id
+        )
+        self.assertTrue(result["found"])
+        self.assertFalse(result["eligible"])
+        self.assertIn("different", result["errors"][0]["message"])
+
+    def test_missing_payment_and_invoice_are_ineligible(self):
+        for missing in ("payment", "invoice"):
+            allocation = self.make_allocation(self.first_payment, self.first_invoice, Decimal("10"))
+            allocation.payment = self.first_payment if missing != "payment" else None
+            allocation.invoice = self.first_invoice if missing != "invoice" else None
+            result = validate_payment_allocation(allocation, invoice_currency="INR")
+            self.assertFalse(result[f"{missing}_valid"])
+            self.assertFalse(result["eligible"])
+
+    def test_invalid_payment_values_are_ineligible(self):
+        allocation = self.make_allocation(self.first_payment, self.first_invoice, Decimal("10"))
+        allocation.payment = self.first_payment
+        allocation.invoice = self.first_invoice
+        for attribute, value in (("amount", Decimal("0")), ("currency", " "),
+                                 ("paymentDate", "not-a-date")):
+            original = getattr(self.first_payment, attribute)
+            setattr(self.first_payment, attribute, value)
+            with self.subTest(attribute=attribute):
+                self.assertFalse(validate_payment_allocation(
+                    allocation, invoice_currency="INR"
+                )["eligible"])
+            setattr(self.first_payment, attribute, original)
+
+    def test_same_invoice_partial_full_and_overpaid_payments_remain_independent(self):
+        extra = self.make_payment(self.first_invoice, "extra-payment", amount=Decimal("400"))
+        self.db.add(extra)
+        self.db.flush()
+        allocation = self.make_allocation(extra, self.first_invoice, Decimal("400"))
+        self.db.add(allocation)
+        self.db.commit()
+        for status in ("partially_paid", "paid", "overpaid"):
+            self.first_invoice.paymentStatus = status
+            self.db.commit()
+            eligible = {item.id for item in list_eligible_allocations_service(self.db)}
+            self.assertIn(self.first_allocation.id, eligible)
+            self.assertIn(allocation.id, eligible)
+            self.assertTrue(get_validated_payment_allocation_pair(
+                self.db, self.first_allocation.id, allocation.id
+            )["eligible"])
 
     def test_read_operations_do_not_modify_records(self):
         original = (

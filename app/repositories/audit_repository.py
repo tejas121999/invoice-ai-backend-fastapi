@@ -2,6 +2,19 @@ from sqlalchemy.orm import Session
 from app.models.audit_log import AuditLog
 
 
+def get_payment_creation_audit(db: Session, payment_id: int) -> AuditLog | None:
+    return (
+        db.query(AuditLog)
+        .filter(
+            AuditLog.entity == "Payment",
+            AuditLog.entityId == payment_id,
+            AuditLog.action == "CREATE",
+        )
+        .order_by(AuditLog.id)
+        .first()
+    )
+
+
 def create_audit_log(
     db: Session,
     entity: str,

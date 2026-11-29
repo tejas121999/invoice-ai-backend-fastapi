@@ -27,7 +27,10 @@ from app.services.pair_feature_engineering_service import (
 )
 from app.services.payment_allocation_service import (
     get_validated_payment_allocation_pair,
+    validate_payment_allocation,
 )
+from app.repositories.payment_allocation_repository import get_allocations_by_invoice_id
+from app.services.payment_service import _reviewed_invoice_financials
 
 
 APPROVED_FEATURE_NAMES = (*INVOICE_FEATURE_NAMES, *PAYMENT_FEATURE_NAMES)
@@ -114,8 +117,8 @@ def _production_invoice_record(
         due_date=_resolved_value(extraction, "dueDate"),
         subtotal=_resolved_value(extraction, "subtotal"),
         tax_amount=_resolved_value(extraction, "taxAmount"),
-        total_amount=_resolved_value(extraction, "totalAmount"),
-        currency=_resolved_value(extraction, "currency"),
+        total_amount=_reviewed_value(extraction, "totalAmount"),
+        currency=_reviewed_value(extraction, "currency"),
         payment_terms=_resolved_value(extraction, "paymentTerms"),
         po_number=_resolved_value(extraction, "poNumber"),
         is_reviewed=bool(extraction.isReviewed),
@@ -133,16 +136,14 @@ def _production_payment_record(
     return PaymentRecord(
         payment_id=synthetic_payment_id,
         supplier_id=synthetic_invoice_id,
-        payment_date=None,
+        payment_date=payment.paymentDate,
         paid_amount=None,
         payment_currency=payment.currency,
         payment_reference=payment.paymentReference,
         bank_transaction_id_masked=None,
         payment_status="paid",
         payment_run_id=payment.paymentRunId,
-        payment_posted_at=(
-            payment.successfulAt.date() if payment.successfulAt is not None else None
-        ),
+        payment_posted_at=None,
         settlement_event="settled",
     )
 
@@ -169,6 +170,8 @@ def _build_approved_formula_inputs(
     second: PaymentAllocation,
     first_extraction: ExtractedInvoiceData | None,
     second_extraction: ExtractedInvoiceData | None,
+    first_allocations: list[PaymentAllocation],
+    second_allocations: list[PaymentAllocation],
 ) -> tuple[SyntheticPairRecord, SyntheticPilotData]:
     first_invoice_id = "production-first-invoice"
     second_invoice_id = "production-second-invoice"
@@ -233,6 +236,19 @@ def _build_approved_formula_inputs(
         dataset_version=None,
         split_name=None,
     )
+    payments = {}
+    allocations = {}
+    for side, invoice_id, records in (
+        ("first", first_invoice_id, first_allocations),
+        ("second", second_invoice_id, second_allocations),
+    ):
+        for record in records:
+            payment_id = f"{side}-payment-{record.id}"
+            allocation_id = f"{side}-allocation-{record.id}"
+            payments[payment_id] = _production_payment_record(record, payment_id, invoice_id)
+            allocations[allocation_id] = _production_allocation_record(
+                record, allocation_id, invoice_id, payment_id
+            )
     pilot = SyntheticPilotData(
         suppliers={
             supplier_a.supplier_id: supplier_a,
@@ -242,14 +258,8 @@ def _build_approved_formula_inputs(
             invoice_a.invoice_id: invoice_a,
             invoice_b.invoice_id: invoice_b,
         },
-        payments={
-            payment_a.payment_id: payment_a,
-            payment_b.payment_id: payment_b,
-        },
-        allocations={
-            allocation_a.allocation_id: allocation_a,
-            allocation_b.allocation_id: allocation_b,
-        },
+        payments=payments,
+        allocations=allocations,
         pairs={pair.pair_id: pair},
         pair_labels={},
         pair_features={},
@@ -257,6 +267,30 @@ def _build_approved_formula_inputs(
         validation_report={},
     )
     return pair, pilot
+
+
+def _validated_invoice_allocations(
+    db: Session, selected: PaymentAllocation,
+) -> list[PaymentAllocation]:
+    _, currency, _ = _reviewed_invoice_financials(
+        db, selected.invoiceId, invoice=selected.invoice,
+    )
+    eligible = []
+    for allocation in get_allocations_by_invoice_id(db, selected.invoiceId):
+        if allocation.payment is not None and allocation.payment.voidedAt is not None:
+            continue
+        validation = validate_payment_allocation(allocation, invoice_currency=currency)
+        if not validation["eligible"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "message": "Invoice contains an invalid active payment allocation.",
+                    "allocation_id": allocation.id,
+                    "errors": validation["errors"],
+                },
+            )
+        eligible.append(allocation)
+    return eligible
 
 
 def _missing_feature_inputs(
@@ -353,11 +387,18 @@ def generate_production_pair_features(
         db,
         second.invoiceId,
     )
+    first_allocations = _validated_invoice_allocations(db, first)
+    second_allocations = (
+        first_allocations if second.invoiceId == first.invoiceId
+        else _validated_invoice_allocations(db, second)
+    )
     formula_pair, formula_pilot = _build_approved_formula_inputs(
         first,
         second,
         first_extraction,
         second_extraction,
+        first_allocations,
+        second_allocations,
     )
     generated = {
         **generate_invoice_pair_features(formula_pair),

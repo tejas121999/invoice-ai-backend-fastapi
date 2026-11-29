@@ -156,6 +156,56 @@ class PaymentAllocationPersistenceTests(unittest.TestCase):
 
         self.assertIsNone(self.db.get(PaymentAllocation, allocation_id))
 
+    def test_invoice_deletion_is_restricted_with_loaded_or_unloaded_history(self):
+        allocation = self.make_allocation()
+        self.db.add(allocation)
+        self.db.commit()
+        payment_id, allocation_id, invoice_id = self.payment.id, allocation.id, self.invoice.id
+        for loaded in (False, True):
+            with self.subTest(loaded=loaded):
+                self.db.expire_all()
+                invoice = self.db.get(Invoice, invoice_id)
+                if loaded:
+                    self.assertEqual(len(invoice.payments), 1)
+                    self.assertEqual(len(invoice.allocations), 1)
+                self.db.delete(invoice)
+                with self.assertRaises(IntegrityError):
+                    self.db.commit()
+                self.db.rollback()
+                self.assertIsNotNone(self.db.get(Invoice, invoice_id))
+                self.assertIsNotNone(self.db.get(Payment, payment_id))
+                self.assertIsNotNone(self.db.get(PaymentAllocation, allocation_id))
+
+    def test_direct_invoice_deletion_cannot_remove_allocation_history(self):
+        other_invoice = Invoice(
+            fileName="other.pdf", filePath="uploads/other.pdf",
+            fileType="application/pdf", uploadStatus="uploaded", processingStatus="reviewed",
+        )
+        self.db.add(other_invoice)
+        self.db.flush()
+        allocation = self.make_allocation(invoiceId=other_invoice.id)
+        self.db.add(allocation)
+        self.db.commit()
+        invoice_id, allocation_id = other_invoice.id, allocation.id
+        with self.assertRaises(IntegrityError):
+            self.db.execute(text("DELETE FROM invoices WHERE id = :id"), {"id": invoice_id})
+            self.db.commit()
+        self.db.rollback()
+        self.assertIsNotNone(self.db.get(Invoice, invoice_id))
+        self.assertIsNotNone(self.db.get(PaymentAllocation, allocation_id))
+
+    def test_invoice_without_payment_history_can_be_deleted(self):
+        invoice = Invoice(
+            fileName="empty.pdf", filePath="uploads/empty.pdf",
+            fileType="application/pdf", uploadStatus="uploaded", processingStatus="reviewed",
+        )
+        self.db.add(invoice)
+        self.db.commit()
+        invoice_id = invoice.id
+        self.db.delete(invoice)
+        self.db.commit()
+        self.assertIsNone(self.db.get(Invoice, invoice_id))
+
 
 class PaymentAllocationMigrationTests(unittest.TestCase):
     def load_migration(self):

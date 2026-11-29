@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import func
@@ -8,7 +8,7 @@ from app.models.invoice import Invoice
 from app.models.payment import Payment
 
 
-def create_payment_attempt(
+def create_payment_record(
     db: Session,
     *,
     invoice_id: int,
@@ -16,19 +16,25 @@ def create_payment_attempt(
     currency: str,
     idempotency_key: str,
     created_by: int,
-    attempted_at: datetime,
+    payment_date: date,
     payment_reference: str | None = None,
 ) -> Payment:
+    created_at = datetime.utcnow()
     payment = Payment(
         invoiceId=invoice_id,
         amount=amount,
         currency=currency,
-        status="pending",
+        status=None,
         idempotencyKey=idempotency_key,
         paymentReference=payment_reference,
+        paymentDate=payment_date,
         createdBy=created_by,
-        attemptedAt=attempted_at,
-        statusUpdatedAt=attempted_at,
+        attemptedAt=created_at,
+        statusUpdatedAt=created_at,
+        voidedAt=None,
+        voidedBy=None,
+        voidReason=None,
+        paymentRunId=None,
     )
     db.add(payment)
     db.flush()
@@ -66,6 +72,7 @@ def get_payment_for_update(
     return (
         db.query(Payment)
         .filter(Payment.id == payment_id)
+        .populate_existing()
         .with_for_update()
         .one_or_none()
     )
@@ -83,6 +90,15 @@ def get_invoice_payment_attempts(
     )
 
 
+def get_active_invoice_payments(db: Session, invoice_id: int) -> list[Payment]:
+    return (
+        db.query(Payment)
+        .filter(Payment.invoiceId == invoice_id, Payment.voidedAt.is_(None))
+        .order_by(Payment.id)
+        .all()
+    )
+
+
 def find_payment_by_idempotency_key(
     db: Session,
     idempotency_key: str,
@@ -94,7 +110,7 @@ def find_payment_by_idempotency_key(
     )
 
 
-def calculate_successful_payment_total(
+def calculate_active_payment_total(
     db: Session,
     invoice_id: int,
 ) -> Decimal:
@@ -102,22 +118,22 @@ def calculate_successful_payment_total(
         db.query(func.coalesce(func.sum(Payment.amount), 0))
         .filter(
             Payment.invoiceId == invoice_id,
-            Payment.status == "successful",
+            Payment.voidedAt.is_(None),
         )
         .scalar()
     )
     return Decimal(str(total or 0))
 
 
-def get_latest_successful_payment_timestamp(
+def get_latest_active_payment_date(
     db: Session,
     invoice_id: int,
-) -> datetime | None:
+) -> date | None:
     return (
-        db.query(func.max(Payment.successfulAt))
+        db.query(func.max(Payment.paymentDate))
         .filter(
             Payment.invoiceId == invoice_id,
-            Payment.status == "successful",
+            Payment.voidedAt.is_(None),
         )
         .scalar()
     )

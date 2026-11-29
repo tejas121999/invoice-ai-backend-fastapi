@@ -32,6 +32,7 @@ class Invoice(Base):
         default="unpaid",
         server_default="unpaid",
     )
+    # Midnight on the latest actual payment date among non-voided payments.
     lastPaymentAt = Column(DateTime)
     createdAt = Column(DateTime, default=datetime.utcnow)
     updatedAt = Column(DateTime, default=datetime.utcnow)
@@ -39,12 +40,10 @@ class Invoice(Base):
     payments = relationship(
         "Payment",
         back_populates="invoice",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
+        passive_deletes="all",
     )
     allocations = relationship(
         "PaymentAllocation",
         back_populates="invoice",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
+        passive_deletes="all",
     )

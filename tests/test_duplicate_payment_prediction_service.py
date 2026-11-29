@@ -208,6 +208,18 @@ class DuplicatePaymentPredictionServiceTests(unittest.TestCase):
         ):
             return predict_duplicate_payment(object(), 11, 22)
 
+    def test_invalid_feature_types_and_nonfinite_values_are_rejected(self):
+        for name, value in (("vendorSimilarity", "0.5"), ("amountDifference", float("inf")),
+                            ("samePaymentRun", 1), ("paidAmountSimilarity", float("nan"))):
+            features = dict(VALID_FEATURES)
+            features[name] = value
+            with self.subTest(name=name), self.assertRaises(HTTPException) as error:
+                self.predict(features)
+            self.assertEqual(error.exception.status_code, 500)
+            self.assertEqual(error.exception.detail["feature_name"], name)
+        self.assertEqual(self.logistic.predict_frames, [])
+        self.assertEqual(self.forest.predict_frames, [])
+
     def test_valid_allocation_pair_returns_independent_model_results(self):
         result = self.predict()
 

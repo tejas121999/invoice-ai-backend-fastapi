@@ -3,7 +3,7 @@ import threading
 import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -14,12 +14,17 @@ from sqlalchemy.orm import sessionmaker
 from app.core.database import Base
 from app.models.extracted_invoice import ExtractedInvoiceData
 from app.models.invoice import Invoice
+from app.models.audit_log import AuditLog
 from app.models.payment import Payment
+from app.models.payment_allocation import PaymentAllocation
 from app.models.user import User
 from app.repositories.payment_repository import get_invoice_payment_attempts
 from app.services.payment_service import (
-    create_payment_attempt,
-    update_payment_status,
+    create_payment,
+    record_payment,
+    void_payment,
+    _recalculate_invoice_payment_summary,
+    _duplicate_warnings,
 )
 
 
@@ -57,6 +62,7 @@ class PaymentServiceTests(unittest.TestCase):
             totalAmount=Decimal("1000.00"),
             currency="INR",
             isReviewed=True,
+            reviewedFieldsJson={"totalAmount": "1000.00", "currency": "INR"},
         )
         self.db.add(self.extraction)
         self.db.commit()
@@ -70,15 +76,28 @@ class PaymentServiceTests(unittest.TestCase):
         key: str,
         amount=Decimal("250.00"),
         currency="INR",
+        confirm_overpayment=False,
     ):
-        return create_payment_attempt(
+        return create_payment(
             self.db,
             invoice_id=self.invoice.id,
             amount=amount,
             currency=currency,
             idempotency_key=key,
             authenticated_user_id=self.user.id,
-            attempted_at=datetime(2026, 11, 28, 12, 0),
+            payment_date=date(2026, 11, 28),
+            confirm_overpayment=confirm_overpayment,
+        )
+
+    def create_attempt_for_invoice(self, invoice_id: int, key: str):
+        return create_payment(
+            self.db,
+            invoice_id=invoice_id,
+            amount=Decimal("250.00"),
+            currency="INR",
+            idempotency_key=key,
+            authenticated_user_id=self.user.id,
+            payment_date=date(2026, 11, 28),
         )
 
     def assert_http_status(self, expected: int, callback) -> None:
@@ -86,74 +105,139 @@ class PaymentServiceTests(unittest.TestCase):
             callback()
         self.assertEqual(error.exception.status_code, expected)
 
-    def test_creates_pending_payment_attempt(self):
-        payment = self.create_attempt("attempt-1")
+    def test_creates_active_payment_and_matching_allocation(self):
+        payment = self.create_attempt("payment-1")
 
-        self.assertEqual(payment.status, "pending")
+        self.assertEqual(payment.paymentDate, date(2026, 11, 28))
         self.assertEqual(payment.invoiceId, self.invoice.id)
         self.assertEqual(payment.amount, Decimal("250.00"))
+        self.assertIsNone(payment.status)
+        self.assertIsNone(payment.successfulAt)
+        self.assertIsNone(payment.paymentRunId)
+        self.assertIsNone(payment.voidedAt)
+        allocation = payment.allocations[0]
+        self.assertEqual(allocation.paymentId, payment.id)
+        self.assertEqual(allocation.invoiceId, self.invoice.id)
+        self.assertEqual(allocation.allocatedAmount, payment.amount)
         self.assertEqual(len(get_invoice_payment_attempts(self.db, self.invoice.id)), 1)
 
-    def test_failed_attempt_is_preserved_when_retry_is_created(self):
-        failed = self.create_attempt("attempt-1")
-        update_payment_status(self.db, failed.id, "failed", authenticated_user_id=self.user.id, failure_reason="Confirmation not received")
-        retry = self.create_attempt("attempt-2")
+    def test_multiple_payments_are_preserved(self):
+        first = self.create_attempt("payment-1")
+        second = self.create_attempt("payment-2")
 
-        attempts = get_invoice_payment_attempts(self.db, self.invoice.id)
-        self.assertEqual(len(attempts), 2)
-        self.assertEqual(attempts[0].status, "failed")
-        self.assertEqual(attempts[0].id, failed.id)
-        self.assertEqual(attempts[1].status, "pending")
-        self.assertEqual(attempts[1].id, retry.id)
+        payments = get_invoice_payment_attempts(self.db, self.invoice.id)
+        self.assertEqual([payment.id for payment in payments], [first.id, second.id])
+        self.assertEqual(
+            [payment.voidedAt for payment in payments],
+            [None, None],
+        )
 
-    def test_successful_and_multiple_payments_recalculate_summary(self):
-        first = self.create_attempt("attempt-1", Decimal("400.00"))
-        second = self.create_attempt("attempt-2", Decimal("350.00"))
-        update_payment_status(self.db, first.id, "successful", authenticated_user_id=self.user.id, updated_at=datetime(2026, 11, 28, 13, 0))
-        update_payment_status(self.db, second.id, "successful", authenticated_user_id=self.user.id, updated_at=datetime(2026, 11, 28, 14, 0))
+    def test_multiple_partial_payments_recalculate_summary(self):
+        self.create_attempt("payment-1", Decimal("400.00"))
+        self.create_attempt("payment-2", Decimal("350.00"))
 
         self.db.refresh(self.invoice)
         self.assertEqual(self.invoice.paidAmount, Decimal("750.00"))
         self.assertEqual(self.invoice.paymentStatus, "partially_paid")
-        self.assertEqual(
-            self.invoice.lastPaymentAt,
-            datetime(2026, 11, 28, 14, 0),
-        )
+        self.assertIsNotNone(self.invoice.lastPaymentAt)
 
-    def test_full_payment_and_overpayment_are_preserved(self):
-        payment = self.create_attempt("attempt-1", Decimal("1000.00"))
-        update_payment_status(self.db, payment.id, "successful", authenticated_user_id=self.user.id)
+    def test_overpayment_is_not_blocked(self):
+        self.create_attempt("payment-1", Decimal("1000.00"))
         self.db.refresh(self.invoice)
         self.assertEqual(self.invoice.paymentStatus, "paid")
         self.assertEqual(self.invoice.paidAmount, Decimal("1000.00"))
 
-        overpayment = self.create_attempt("attempt-2", Decimal("100.00"))
-        update_payment_status(self.db, overpayment.id, "successful", authenticated_user_id=self.user.id)
+        self.create_attempt("payment-2", Decimal("100.00"), confirm_overpayment=True)
         self.db.refresh(self.invoice)
-        self.assertEqual(self.invoice.paymentStatus, "paid")
+        self.assertEqual(self.invoice.paymentStatus, "overpaid")
         self.assertEqual(self.invoice.paidAmount, Decimal("1100.00"))
 
-    def test_pending_and_failed_payments_do_not_contribute(self):
-        pending = self.create_attempt("attempt-1", Decimal("300.00"))
-        failed = self.create_attempt("attempt-2", Decimal("700.00"))
-        update_payment_status(self.db, failed.id, "failed", authenticated_user_id=self.user.id, failure_reason="Failed")
-
+    def test_summary_excludes_voided_payment_and_uses_actual_dates(self):
+        older = self.create_attempt("older", Decimal("300.00"))
+        newer = create_payment(
+            self.db, invoice_id=self.invoice.id, amount=Decimal("700.00"),
+            currency="INR", payment_date=date(2026, 11, 29),
+            idempotency_key="newer", authenticated_user_id=self.user.id,
+        )
         self.db.refresh(self.invoice)
-        self.assertEqual(pending.status, "pending")
+        self.assertEqual(self.invoice.paidAmount, Decimal("1000.00"))
+        self.assertEqual(self.invoice.lastPaymentAt, datetime(2026, 11, 29))
+        newer.voidedBy = self.user.id
+        newer.voidReason = "Incorrect entry"
+        newer.voidedAt = datetime(2026, 11, 29, 12)
+        self.db.flush()
+        _recalculate_invoice_payment_summary(self.db, self.invoice)
+        self.assertEqual(self.invoice.paidAmount, Decimal("300.00"))
+        self.assertEqual(self.invoice.lastPaymentAt, datetime(2026, 11, 28))
+        older.voidedBy = self.user.id
+        older.voidReason = "Incorrect entry"
+        older.voidedAt = datetime(2026, 11, 29, 12)
+        self.db.flush()
+        _recalculate_invoice_payment_summary(self.db, self.invoice)
         self.assertEqual(self.invoice.paidAmount, Decimal("0.00"))
-        self.assertEqual(self.invoice.paymentStatus, "unpaid")
         self.assertIsNone(self.invoice.lastPaymentAt)
 
-    def test_invalid_and_terminal_transitions_are_rejected(self):
-        payment = self.create_attempt("attempt-1")
-        self.assert_http_status(400, lambda: update_payment_status(self.db, payment.id, "pending", authenticated_user_id=self.user.id))
+    def test_last_payment_date_uses_actual_date_not_creation_order(self):
+        create_payment(
+            self.db, invoice_id=self.invoice.id, amount=Decimal("100"),
+            currency="INR", payment_date=date(2026, 11, 28),
+            idempotency_key="later-date", authenticated_user_id=self.user.id,
+        )
+        create_payment(
+            self.db, invoice_id=self.invoice.id, amount=Decimal("100"),
+            currency="INR", payment_date=date(2026, 11, 20),
+            idempotency_key="earlier-date", authenticated_user_id=self.user.id,
+        )
+        self.db.refresh(self.invoice)
+        self.assertEqual(self.invoice.lastPaymentAt, datetime(2026, 11, 28))
 
-        update_payment_status(self.db, payment.id, "successful", authenticated_user_id=self.user.id)
-        self.assert_http_status(400, lambda: update_payment_status(self.db, payment.id, "failed", authenticated_user_id=self.user.id))
+    def test_duplicate_rules_require_matching_currency_amount_and_date(self):
+        payment = self.create_attempt("first", Decimal("100"))
+        for amount, currency, day in (
+            (Decimal("101"), "INR", date(2026, 11, 28)),
+            (Decimal("100"), "USD", date(2026, 11, 28)),
+            (Decimal("100"), "INR", date(2026, 11, 27)),
+        ):
+            with self.subTest(amount=amount, currency=currency, day=day):
+                warnings = _duplicate_warnings(
+                    [payment], amount=amount, currency=currency,
+                    payment_date=day, reference=" ",
+                )
+                self.assertEqual(warnings, [])
+        warnings = _duplicate_warnings(
+            [payment], amount=Decimal("100"), currency="INR",
+            payment_date=date(2026, 11, 28), reference=" ",
+        )
+        self.assertEqual([w.reason for w in warnings], ["EXACT_AMOUNT_CURRENCY_DATE"])
+        payment.paymentReference = "Matching"
+        self.assertEqual(
+            _duplicate_warnings(
+                [payment], amount=Decimal("101"), currency="USD",
+                payment_date=date(2026, 11, 28), reference=" matching ",
+            ),
+            [],
+        )
 
-        retry = self.create_attempt("attempt-2")
-        update_payment_status(self.db, retry.id, "failed", authenticated_user_id=self.user.id)
-        self.assert_http_status(400, lambda: update_payment_status(self.db, retry.id, "successful", authenticated_user_id=self.user.id))
+    def test_duplicate_detection_is_limited_to_invoice(self):
+        other = Invoice(
+            fileName="other.pdf", filePath="uploads/other.pdf",
+            processingStatus="reviewed",
+        )
+        self.db.add(other)
+        self.db.flush()
+        self.db.add(ExtractedInvoiceData(
+            invoiceId=other.id, totalAmount=Decimal("1000"),
+            currency="INR", isReviewed=True,
+            reviewedFieldsJson={"totalAmount": "1000.00", "currency": "INR"},
+        ))
+        self.db.commit()
+        self.create_attempt_for_invoice(other.id, "other")
+        result = record_payment(
+            self.db, invoice_id=self.invoice.id, amount=Decimal("250"),
+            currency="INR", payment_date=date(2026, 11, 28),
+            idempotency_key="this", authenticated_user_id=self.user.id,
+        )
+        self.assertEqual(result.duplicate_warnings, [])
 
     def test_duplicate_idempotency_request_returns_existing_payment(self):
         first = self.create_attempt("same-request")
@@ -166,6 +250,74 @@ class PaymentServiceTests(unittest.TestCase):
             409,
             lambda: self.create_attempt("same-request", Decimal("500.00")),
         )
+
+    def test_payment_date_is_required_and_future_dates_are_rejected(self):
+        self.assert_http_status(
+            400,
+            lambda: create_payment(
+                self.db,
+                invoice_id=self.invoice.id,
+                amount=Decimal("100.00"),
+                currency="INR",
+                payment_date=None,
+                idempotency_key="missing-date",
+                authenticated_user_id=self.user.id,
+            ),
+        )
+        self.assert_http_status(
+            400,
+            lambda: create_payment(
+                self.db,
+                invoice_id=self.invoice.id,
+                amount=Decimal("100.00"),
+                currency="INR",
+                payment_date=date.today().replace(year=date.today().year + 1),
+                idempotency_key="future-date",
+                authenticated_user_id=self.user.id,
+            ),
+        )
+
+    def test_invalid_payment_amounts_are_rejected(self):
+        for amount in (Decimal("0"), Decimal("-1"), Decimal("NaN"), Decimal("Infinity")):
+            with self.subTest(amount=amount):
+                self.assert_http_status(
+                    400,
+                    lambda amount=amount: create_payment(
+                        self.db,
+                        invoice_id=self.invoice.id,
+                        amount=amount,
+                        currency="INR",
+                        payment_date=date(2026, 11, 28),
+                        idempotency_key=f"invalid-{amount}",
+                        authenticated_user_id=self.user.id,
+                    ),
+                )
+
+    def test_missing_invoice_is_rejected(self):
+        self.assert_http_status(
+            404,
+            lambda: self.create_attempt_for_invoice(999999, "missing-invoice"),
+        )
+
+    def test_reference_is_optional_and_creation_is_audited(self):
+        payment = create_payment(
+            self.db,
+            invoice_id=self.invoice.id,
+            amount=Decimal("100.00"),
+            currency="INR",
+            payment_date=date(2026, 11, 28),
+            idempotency_key="optional-reference",
+            authenticated_user_id=self.user.id,
+        )
+
+        self.assertIsNone(payment.paymentReference)
+        audit = self.db.query(AuditLog).filter(
+            AuditLog.entity == "Payment",
+            AuditLog.entityId == payment.id,
+            AuditLog.action == "CREATE",
+        ).one()
+        self.assertEqual(audit.performedBy, self.user.id)
+        self.assertEqual(audit.newData["paymentDate"], "2026-11-28")
 
     def test_currency_must_match_reviewed_invoice_currency(self):
         self.assert_http_status(
@@ -183,13 +335,39 @@ class PaymentServiceTests(unittest.TestCase):
         )
 
     def test_missing_reviewed_currency_is_rejected(self):
-        self.extraction.currency = None
+        self.extraction.reviewedFieldsJson = {"totalAmount": "1000.00"}
         self.db.commit()
 
         self.assert_http_status(
             400,
             lambda: self.create_attempt("missing-currency"),
         )
+
+    def test_allocation_failure_rolls_back_payment(self):
+        with patch(
+            "app.services.payment_service.create_payment_allocation",
+            side_effect=RuntimeError("allocation failure"),
+        ):
+            with self.assertRaises(RuntimeError):
+                self.create_attempt("allocation-rollback")
+
+        self.db.expire_all()
+        self.assertEqual(get_invoice_payment_attempts(self.db, self.invoice.id), [])
+        self.assertEqual(self.db.query(PaymentAllocation).count(), 0)
+        self.assertEqual(self.db.query(AuditLog).count(), 0)
+
+    def test_audit_failure_rolls_back_payment_and_allocation(self):
+        with patch(
+            "app.services.payment_service.save_audit_log",
+            side_effect=RuntimeError("audit failure"),
+        ):
+            with self.assertRaises(RuntimeError):
+                self.create_attempt("audit-rollback")
+
+        self.db.expire_all()
+        self.assertEqual(get_invoice_payment_attempts(self.db, self.invoice.id), [])
+        self.assertEqual(self.db.query(PaymentAllocation).count(), 0)
+        self.assertEqual(self.db.query(AuditLog).count(), 0)
 
     def test_unexpected_creation_error_rolls_back_transaction(self):
         with patch(
@@ -205,23 +383,46 @@ class PaymentServiceTests(unittest.TestCase):
             [],
         )
 
-    def test_summary_failure_rolls_back_payment_status_change(self):
-        payment = self.create_attempt("attempt-1")
-
+    def test_summary_failure_rolls_back_payment_creation(self):
         with patch(
             "app.services.payment_service._recalculate_invoice_payment_summary",
             side_effect=RuntimeError("summary failure"),
         ):
             with self.assertRaises(RuntimeError):
-                update_payment_status(self.db, payment.id, "successful", authenticated_user_id=self.user.id)
+                self.create_attempt("payment-1")
 
         self.db.expire_all()
-        persisted = get_invoice_payment_attempts(self.db, self.invoice.id)[0]
+        self.assertEqual(get_invoice_payment_attempts(self.db, self.invoice.id), [])
         self.db.refresh(self.invoice)
-        self.assertEqual(persisted.status, "pending")
-        self.assertIsNone(persisted.successfulAt)
         self.assertEqual(self.invoice.paidAmount, Decimal("0.00"))
         self.assertEqual(self.invoice.paymentStatus, "unpaid")
+
+    def test_void_requires_reviewed_financials_if_other_payments_remain(self):
+        first = self.create_attempt("financials-first")
+        self.create_attempt("financials-second")
+        self.extraction.isReviewed = False
+        self.db.commit()
+        self.assert_http_status(
+            400,
+            lambda: void_payment(
+                self.db, first.id, reason="Correction", authenticated_user_id=self.user.id
+            ),
+        )
+        self.db.refresh(first)
+        self.db.refresh(self.invoice)
+        self.assertIsNone(first.voidedAt)
+        self.assertEqual(self.invoice.paidAmount, Decimal("500.00"))
+        self.assertEqual(self.db.query(AuditLog).filter_by(action="VOID").count(), 0)
+
+    def test_void_last_payment_does_not_require_reviewed_financials(self):
+        payment = self.create_attempt("financials-last")
+        self.extraction.isReviewed = False
+        self.db.commit()
+        void_payment(self.db, payment.id, reason="Correction", authenticated_user_id=self.user.id)
+        self.db.refresh(self.invoice)
+        self.assertEqual(self.invoice.paidAmount, Decimal("0"))
+        self.assertEqual(self.invoice.paymentStatus, "unpaid")
+        self.assertIsNone(self.invoice.lastPaymentAt)
 
 
 @unittest.skipUnless(
@@ -257,6 +458,7 @@ class PostgreSQLPaymentConcurrencyTests(unittest.TestCase):
                 totalAmount=Decimal("1000.00"),
                 currency="INR",
                 isReviewed=True,
+                reviewedFieldsJson={"totalAmount": "1000.00", "currency": "INR"},
             )
             db.add(self.extraction)
             db.commit()
@@ -265,6 +467,9 @@ class PostgreSQLPaymentConcurrencyTests(unittest.TestCase):
 
     def tearDown(self):
         with self.Session() as db:
+            for payment in db.query(Payment).filter(Payment.invoiceId == self.invoice_id).all():
+                db.delete(payment)
+            db.flush()
             extraction = db.query(ExtractedInvoiceData).filter(
                 ExtractedInvoiceData.invoiceId == self.invoice_id
             ).first()
@@ -281,30 +486,36 @@ class PostgreSQLPaymentConcurrencyTests(unittest.TestCase):
 
     def create_attempt(self, key: str, amount: Decimal) -> int:
         with self.Session() as db:
-            payment = create_payment_attempt(
+            payment = create_payment(
                 db,
                 invoice_id=self.invoice_id,
                 amount=amount,
                 currency="INR",
+                payment_date=date.today(),
                 idempotency_key=key,
                 authenticated_user_id=self.user_id,
             )
             return payment.id
 
-    def test_concurrent_successes_preserve_complete_invoice_summary(self):
-        first_id = self.create_attempt(f"first-{uuid.uuid4().hex}", Decimal("400.00"))
-        second_id = self.create_attempt(f"second-{uuid.uuid4().hex}", Decimal("350.00"))
+    def test_concurrent_creations_preserve_complete_invoice_summary(self):
         barrier = threading.Barrier(2)
 
-        def succeed(payment_id: int) -> None:
-            with self.Session() as db:
-                barrier.wait()
-                update_payment_status(db, payment_id, "successful", authenticated_user_id=self.user_id)
+        def create(key: str, amount: Decimal) -> int:
+            barrier.wait()
+            return self.create_attempt(key, amount)
 
         with ThreadPoolExecutor(max_workers=2) as executor:
             futures = [
-                executor.submit(succeed, first_id),
-                executor.submit(succeed, second_id),
+                executor.submit(
+                    create,
+                    f"first-{uuid.uuid4().hex}",
+                    Decimal("400.00"),
+                ),
+                executor.submit(
+                    create,
+                    f"second-{uuid.uuid4().hex}",
+                    Decimal("350.00"),
+                ),
             ]
             for future in futures:
                 future.result()
@@ -314,35 +525,61 @@ class PostgreSQLPaymentConcurrencyTests(unittest.TestCase):
             self.assertEqual(invoice.paidAmount, Decimal("750.00"))
             self.assertEqual(invoice.paymentStatus, "partially_paid")
 
-    def test_concurrent_same_payment_update_allows_one_terminal_transition(self):
-        payment_id = self.create_attempt(
-            f"same-{uuid.uuid4().hex}",
-            Decimal("400.00"),
-        )
+    def test_concurrent_voids_create_one_audit(self):
+        payment_id = self.create_attempt(f"void-{uuid.uuid4().hex}", Decimal("250.00"))
         barrier = threading.Barrier(2)
 
-        def update(status_value: str):
+        def void():
             with self.Session() as db:
-                barrier.wait()
+                barrier.wait(timeout=10)
                 try:
-                    return update_payment_status(db, payment_id, status_value, authenticated_user_id=self.user_id)
+                    void_payment(
+                        db, payment_id, reason="Concurrent correction",
+                        authenticated_user_id=self.user_id,
+                    )
+                    return 200
                 except HTTPException as exc:
-                    db.rollback()
                     return exc.status_code
 
         with ThreadPoolExecutor(max_workers=2) as executor:
-            futures = [
-                executor.submit(update, "successful"),
-                executor.submit(update, "failed"),
-            ]
-            results = [future.result() for future in futures]
-
-        self.assertEqual(sum(isinstance(result, int) for result in results), 1)
-        self.assertIn(400, results)
+            results = [executor.submit(void) for _ in range(2)]
+            self.assertEqual(sorted(f.result() for f in results), [200, 409])
         with self.Session() as db:
-            payment = db.query(Payment).filter(Payment.id == payment_id).one()
-            self.assertIn(payment.status, {"successful", "failed"})
+            self.assertEqual(db.query(AuditLog).filter_by(
+                entity="Payment", entityId=payment_id, action="VOID"
+            ).count(), 1)
+            self.assertEqual(db.query(PaymentAllocation).filter_by(paymentId=payment_id).count(), 1)
+            self.assertEqual(db.get(Invoice, self.invoice_id).paidAmount, Decimal("0"))
 
+    def test_concurrent_overpayments_require_confirmation(self):
+        barrier = threading.Barrier(2)
+
+        def create(key):
+            with self.Session() as db:
+                barrier.wait(timeout=10)
+                try:
+                    return record_payment(
+                        db, invoice_id=self.invoice_id, amount=Decimal("600.00"),
+                        currency="INR", payment_date=date.today(),
+                        idempotency_key=key, authenticated_user_id=self.user_id,
+                    )
+                except HTTPException as exc:
+                    return exc
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(create, [uuid.uuid4().hex, uuid.uuid4().hex]))
+        errors = [item for item in results if isinstance(item, HTTPException)]
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0].status_code, 409)
+        self.assertEqual(errors[0].detail["code"], "OVERPAYMENT_CONFIRMATION_REQUIRED")
+        self.assertEqual(
+            Decimal(errors[0].detail["existing_active_paid_amount"]), Decimal("600")
+        )
+        self.assertEqual(len(errors[0].detail["duplicate_warnings"]), 1)
+        with self.Session() as db:
+            self.assertEqual(
+                db.query(Payment).filter(Payment.invoiceId == self.invoice_id).count(), 1
+            )
 
 if __name__ == "__main__":
     unittest.main()

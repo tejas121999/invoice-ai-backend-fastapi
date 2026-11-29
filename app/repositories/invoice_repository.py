@@ -197,7 +197,8 @@ def update_invoice_review(
     })
 
     reviewed_fields_json = {
-        key: _to_json_safe(value)
+        key: str(value) if key == "totalAmount" and isinstance(value, Decimal)
+        else _to_json_safe(value)
         for key, value in reviewed_fields.items()
     }
 

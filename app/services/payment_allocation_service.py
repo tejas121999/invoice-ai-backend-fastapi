@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -10,12 +11,13 @@ from app.models.payment_allocation import PaymentAllocation
 from app.repositories.payment_allocation_repository import (
     get_allocations_by_invoice_id,
     get_allocations_by_payment_id,
-    get_invoice_currencies_by_ids,
+    get_invoice_extractions_by_ids,
     get_payment_allocation_by_id,
     get_payment_allocation_details,
     get_payment_allocation_pair_details,
-    get_successful_payment_allocations,
+    get_active_payment_allocations,
 )
+from app.services.payment_service import _reviewed_field
 
 
 def _normalize_currency(currency: Any) -> str | None:
@@ -33,8 +35,17 @@ def _finite_decimal(value: Any) -> Decimal | None:
     return amount if amount.is_finite() else None
 
 
-def is_payment_successful(payment: Payment | None) -> bool:
-    return payment is not None and payment.status == "successful"
+def is_payment_active(payment: Payment | None) -> bool:
+    return payment is not None and payment.voidedAt is None and payment.status is None
+
+
+def _reviewed_invoice_currencies(db: Session, invoice_ids: list[int]) -> dict[int, str | None]:
+    extractions = get_invoice_extractions_by_ids(db, invoice_ids)
+    return {
+        invoice_id: _normalize_currency(_reviewed_field(extraction, "currency"))
+        if extraction.isReviewed else None
+        for invoice_id, extraction in extractions.items()
+    }
 
 
 def _not_found_validation(allocation_id: int | None) -> dict[str, Any]:
@@ -45,7 +56,7 @@ def _not_found_validation(allocation_id: int | None) -> dict[str, Any]:
         "payment_valid": False,
         "amount_valid": False,
         "currency_valid": False,
-        "payment_successful": False,
+        "payment_active": False,
         "eligible": False,
         "errors": ["Payment allocation not found."],
         "allocation": None,
@@ -113,23 +124,30 @@ def validate_payment_allocation(
         payment.currency if payment is not None else None
     )
     normalized_invoice_currency = _normalize_currency(invoice_currency)
-    currency_valid = payment_currency is not None
+    currency_valid = payment_currency is not None and normalized_invoice_currency is not None
     if payment_currency is None:
         errors.append("Associated payment currency is required.")
-    elif (
-        normalized_invoice_currency is not None
-        and normalized_invoice_currency != payment_currency
-    ):
+    if normalized_invoice_currency is None:
+        errors.append("Reviewed invoice currency is required.")
+    elif payment_currency is not None and normalized_invoice_currency != payment_currency:
         currency_valid = False
         errors.append(
             "Payment currency must match the associated invoice currency."
         )
 
-    payment_successful = is_payment_successful(payment)
-    if payment is not None and not payment_successful:
+    payment_active = is_payment_active(payment)
+    if payment is not None and not payment_active:
         errors.append(
-            "Only allocations associated with successful payments are eligible."
+            "Only allocations associated with active payments are eligible."
         )
+    payment_date = payment.paymentDate if payment is not None else None
+    date_valid = (
+        isinstance(payment_date, date)
+        and not isinstance(payment_date, datetime)
+        and payment_date <= date.today()
+    )
+    if not date_valid:
+        errors.append("Associated payment date must be a valid non-future date.")
 
     eligible = (
         invoice_valid
@@ -137,7 +155,8 @@ def validate_payment_allocation(
         and relationship_valid
         and amount_valid
         and currency_valid
-        and payment_successful
+        and payment_active
+        and date_valid
     )
     return {
         "allocation_id": allocation.id,
@@ -146,7 +165,7 @@ def validate_payment_allocation(
         "payment_valid": payment_valid,
         "amount_valid": amount_valid,
         "currency_valid": currency_valid,
-        "payment_successful": payment_successful,
+        "payment_active": payment_active,
         "eligible": eligible,
         "errors": errors,
         "allocation": allocation,
@@ -181,8 +200,8 @@ def list_payment_allocations_service(
 
 
 def list_eligible_allocations_service(db: Session) -> list[PaymentAllocation]:
-    allocations = get_successful_payment_allocations(db)
-    currencies = get_invoice_currencies_by_ids(
+    allocations = get_active_payment_allocations(db)
+    currencies = _reviewed_invoice_currencies(
         db,
         [allocation.invoiceId for allocation in allocations],
     )
@@ -216,10 +235,7 @@ def get_validated_payment_allocation_pair(
 ) -> dict[str, Any]:
     """Prepare two validated allocation records without making a prediction.
 
-    Invoice currency is read from extracted invoice data when that information
-    exists. Missing historical extraction data is not inferred. Payment attempts
-    are intentionally not counted here; only PaymentAllocation records represent
-    allocations for prediction preparation.
+    Reviewed invoice currency is required; missing values are not inferred.
     """
     records = get_payment_allocation_pair_details(
         db,
@@ -228,7 +244,7 @@ def get_validated_payment_allocation_pair(
     )
     by_id = {record.id: record for record in records}
     invoice_ids = [record.invoiceId for record in records]
-    invoice_currencies = get_invoice_currencies_by_ids(db, invoice_ids)
+    invoice_currencies = _reviewed_invoice_currencies(db, invoice_ids)
 
     first = by_id.get(first_allocation_id)
     second = by_id.get(second_allocation_id)
@@ -261,9 +277,15 @@ def get_validated_payment_allocation_pair(
         for validation in validations
         for message in validation["errors"]
     ]
+    distinct = first_allocation_id != second_allocation_id
+    if not distinct:
+        errors.append({
+            "allocation_id": first_allocation_id,
+            "message": "Allocation IDs must be different.",
+        })
     eligible = len(validations) == 2 and all(
         validation["eligible"] for validation in validations
-    )
+    ) and distinct
     return {
         "found": not missing_ids,
         "eligible": eligible,

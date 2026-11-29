@@ -33,7 +33,7 @@ class PaymentAllocation(Base):
     invoiceId = Column(
         "invoiceId",
         Integer,
-        ForeignKey("invoices.id", ondelete="CASCADE", onupdate="CASCADE"),
+        ForeignKey("invoices.id", ondelete="RESTRICT", onupdate="CASCADE"),
         nullable=False,
         index=True,
     )

@@ -1,6 +1,9 @@
 """Duplicate-payment model inference using validated production allocations."""
 
 from typing import Any
+from decimal import Decimal
+from math import isfinite
+from numbers import Real
 
 import pandas as pd
 from fastapi import HTTPException
@@ -22,6 +25,7 @@ PROBABILITY_WARNING = (
     "for real-world duplicate-payment risk. They must not be treated as guaranteed "
     "confidence."
 )
+BOOLEAN_FEATURES = {"exactAmountMatch", "currencyMatch", "paidAmountMatch", "samePaymentRun"}
 
 
 def _python_scalar(value: Any) -> Any:
@@ -84,6 +88,20 @@ def _ordered_feature_frame(adapter_result: dict[str, Any]) -> pd.DataFrame:
                 ),
             },
         )
+    for name, value in features.items():
+        if value is None:
+            continue
+        valid = (
+            isinstance(value, bool) if name in BOOLEAN_FEATURES
+            else isinstance(value, (Real, Decimal)) and not isinstance(value, bool)
+            and isfinite(value)
+        )
+        if not valid:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail={"message": "Feature adapter returned an invalid feature value.",
+                        "feature_name": name},
+            )
     return pd.DataFrame(
         [[features[name] for name in APPROVED_FEATURE_NAMES]],
         columns=list(APPROVED_FEATURE_NAMES),

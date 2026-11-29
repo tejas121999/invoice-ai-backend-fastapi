@@ -136,6 +136,11 @@ class DynamicInvoiceWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 side_effect=invoice_by_id
             ),
             patch(
+                "app.services.invoice_service.get_invoice_for_update",
+                side_effect=invoice_by_id
+            ),
+            patch("app.services.invoice_service._recalculate_invoice_payment_summary"),
+            patch(
                 "app.services.invoice_service."
                 "get_extracted_invoice_data_by_invoice_id",
                 side_effect=extracted_by_invoice_id

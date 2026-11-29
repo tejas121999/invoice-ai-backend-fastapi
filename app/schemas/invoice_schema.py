@@ -32,10 +32,24 @@ class InvoiceResponse(BaseModel):
     paidAmount: Decimal
     paymentStatus: str
     lastPaymentAt: Optional[datetime] | None
+    invoiceTotal: Decimal | None = None
+    currency: str | None = None
+    paymentSummary: "InvoicePaymentSummaryResponse | None" = None
+    paymentSummaryUnavailableReason: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
 
     @field_serializer("filePath")
     def serialize_file_path(self, file_path: str) -> str:
         return invoice_path_for_response(file_path)
+
+
+class InvoicePaymentSummaryResponse(BaseModel):
+    totalPaid: Decimal
+    remainingAmount: Decimal
+    overpaidAmount: Decimal
+    paymentStatus: str
+    lastPaymentAt: date | None
 
 
 class InvoiceSummaryData(BaseModel):

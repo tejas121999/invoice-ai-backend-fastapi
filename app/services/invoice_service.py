@@ -23,6 +23,13 @@ from app.services.audit_service import save_audit_log
 from app.schemas.extraction_schema import ExtractionRequest
 from app.services.extraction_service import extract_invoice
 from app.utils.performance_logging import log_performance
+from app.schemas.invoice_schema import InvoiceResponse
+from app.repositories.payment_repository import get_invoice_for_update
+from app.services.payment_service import (
+    calculate_invoice_payment_summary,
+    _checked_active_payments,
+    _recalculate_invoice_payment_summary,
+)
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -67,7 +74,36 @@ async def upload_invoice_service(
 
 
 def get_invoice_services(db: Session, invoice_id: int):
-    return get_invoice_by_id(db, invoice_id)
+    invoice = get_invoice_by_id(db, invoice_id)
+    return _invoice_with_payment_summary(db, invoice) if invoice is not None else None
+
+
+def _invoice_with_payment_summary(db: Session, invoice):
+    response = InvoiceResponse.model_validate(invoice).model_dump()
+    _checked_active_payments(db, invoice.id)
+    try:
+        summary = calculate_invoice_payment_summary(db, invoice)
+    except HTTPException as exc:
+        if exc.status_code != 400:
+            raise
+        response["paymentSummaryUnavailableReason"] = exc.detail
+        return response
+    response.update({
+        "invoiceTotal": summary.invoice_total,
+        "currency": summary.currency,
+        "paidAmount": summary.total_paid,
+        "paymentStatus": summary.payment_status,
+        "lastPaymentAt": datetime.combine(summary.last_payment_date, datetime.min.time())
+        if summary.last_payment_date else None,
+        "paymentSummary": {
+            "totalPaid": summary.total_paid,
+            "remainingAmount": summary.remaining_amount,
+            "overpaidAmount": summary.overpaid_amount,
+            "paymentStatus": summary.payment_status,
+            "lastPaymentAt": summary.last_payment_date,
+        },
+    })
+    return response
 
 
 def list_invoice_service(db: Session, page: int = 1, limit: int = 10):
@@ -87,7 +123,7 @@ def list_invoice_service(db: Session, page: int = 1, limit: int = 10):
     invoices = get_all_invoices(db, skip=skip, limit=limit)
     total_records = count_invoice(db)
     return {
-        "invoices": invoices,
+        "invoices": [_invoice_with_payment_summary(db, invoice) for invoice in invoices],
         "pagination": {
             "page": page,
             "limit": limit,
@@ -340,7 +376,7 @@ def review_invoice_service(
     invoice_id: int,
     review_data: dict
 ):
-    invoice = get_invoice_by_id(db, invoice_id)
+    invoice = get_invoice_for_update(db, invoice_id)
 
     if not invoice:
         raise HTTPException(
@@ -431,6 +467,7 @@ def review_invoice_service(
             user_id=reviewed_by,
             reason="Invoice fields reviewed and saved"
         )
+        _recalculate_invoice_payment_summary(db, updated_invoice)
 
         new_data = {
             "processingStatus": updated_invoice.processingStatus,

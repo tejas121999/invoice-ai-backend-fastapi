@@ -243,7 +243,8 @@ class InvoiceAuthenticationHttpTests(unittest.TestCase):
         self.assertEqual(set(detail.json()), {
             "id", "fileName", "filePath", "fileType", "uploadStatus",
             "processingStatus", "uploadedAt", "paidAmount", "paymentStatus",
-            "lastPaymentAt",
+            "lastPaymentAt", "invoiceTotal", "currency", "paymentSummary",
+            "paymentSummaryUnavailableReason",
         })
         self.assertEqual(detail.json()["paidAmount"], "375.50")
         self.assertEqual(detail.json()["paymentStatus"], "partially_paid")

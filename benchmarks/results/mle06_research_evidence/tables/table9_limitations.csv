@@ -1,0 +1,7 @@
+Category,Limitation,Impact
+Dataset,Synthetic data from payment simulator,Unknown generalization to production
+Dataset,"Small test set (5 duplicates, 21 non-duplicates)",Wide confidence intervals
+Dataset,Class imbalance (19.2% duplicates in training),Models favor majority class
+Model,Probability estimates uncalibrated,Cannot rely on predicted probabilities
+Evaluation,No human ground truth validation,Unknown correctness of synthetic labels
+Deployment,v2 is experimental (v1 production separate),Requires validation before production

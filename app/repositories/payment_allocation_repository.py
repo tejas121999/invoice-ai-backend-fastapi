@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.extracted_invoice import ExtractedInvoiceData
@@ -122,6 +123,39 @@ def get_active_payment_allocations(
             .order_by(PaymentAllocation.id)
             .all()
         )
+
+
+def get_payment_allocations_page(
+    db: Session, *, after_id: int | None, limit: int,
+) -> list[PaymentAllocation]:
+    with db.no_autoflush:
+        query = db.query(PaymentAllocation).options(
+            joinedload(PaymentAllocation.invoice),
+            joinedload(PaymentAllocation.payment).joinedload(Payment.invoice),
+        )
+        if after_id is not None:
+            query = query.filter(PaymentAllocation.id > after_id)
+        return query.order_by(PaymentAllocation.id).limit(limit).all()
+
+
+def get_first_invoice_extractions_by_ids(
+    db: Session, invoice_ids: list[int],
+) -> dict[int, ExtractedInvoiceData]:
+    if not invoice_ids:
+        return {}
+    with db.no_autoflush:
+        first_ids = (
+            db.query(func.min(ExtractedInvoiceData.id).label("id"))
+            .filter(ExtractedInvoiceData.invoiceId.in_(set(invoice_ids)))
+            .group_by(ExtractedInvoiceData.invoiceId)
+            .subquery()
+        )
+        rows = (
+            db.query(ExtractedInvoiceData)
+            .join(first_ids, ExtractedInvoiceData.id == first_ids.c.id)
+            .all()
+        )
+    return {row.invoiceId: row for row in rows}
 
 
 def get_invoice_extractions_by_ids(

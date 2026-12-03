@@ -1,0 +1,15 @@
+Pair ID,Model,Actual,Predicted,Error Type,Duplicate Prob
+PAIR-00002,Logistic Regression,duplicate,not_duplicate,FN,0.4735
+PAIR-00002,Random Forest,duplicate,not_duplicate,FN,0.4436
+PAIR-00009,Logistic Regression,duplicate,not_duplicate,FN,0.4978
+PAIR-00011,Logistic Regression,duplicate,not_duplicate,FN,0.4832
+PAIR-00025,Random Forest,not_duplicate,duplicate,FP,0.5074
+PAIR-00043,Random Forest,not_duplicate,duplicate,FP,0.5380
+PAIR-00048,Random Forest,not_duplicate,duplicate,FP,0.5500
+PAIR-00052,Logistic Regression,not_duplicate,duplicate,FP,0.5079
+PAIR-00052,Random Forest,not_duplicate,duplicate,FP,0.5634
+PAIR-00059,Random Forest,not_duplicate,duplicate,FP,0.5185
+PAIR-00079,Logistic Regression,duplicate,not_duplicate,FN,0.4723
+PAIR-00079,Random Forest,duplicate,not_duplicate,FN,0.4260
+PAIR-00087,Logistic Regression,duplicate,not_duplicate,FN,0.4724
+PAIR-00087,Random Forest,duplicate,not_duplicate,FN,0.4225

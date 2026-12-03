@@ -1,0 +1,4 @@
+Split,Total pairs,Duplicates,Non-duplicates,Duplicate %
+Training,26,5,21,19.2%
+Validation,23,7,16,30.4%
+Test,26,5,21,19.2%

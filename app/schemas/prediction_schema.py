@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -56,3 +57,38 @@ class DuplicatePaymentPredictionResponse(BaseModel):
     random_forest: DuplicatePaymentModelResult
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
+
+
+class DuplicateCheckPayment(BaseModel):
+    payment_id: int
+    allocation_id: int
+    invoice_id: int
+    invoice_number: str | None
+    vendor_name: str | None
+    amount: Decimal
+    currency: str
+    payment_date: date
+
+
+class DuplicateCheckModelResult(BaseModel):
+    predicted_class: int | str
+    label: str
+    class_probability_estimates: dict[str, float]
+
+
+class DuplicateCheckPair(BaseModel):
+    first: DuplicateCheckPayment
+    second: DuplicateCheckPayment
+    logistic_regression: DuplicateCheckModelResult
+    random_forest: DuplicateCheckModelResult
+    missing_feature_inputs: dict[str, list[str]]
+
+
+class DuplicateCheckResponse(BaseModel):
+    evaluated_at: datetime
+    complete: bool
+    eligible_payments: int
+    evaluated_payment_pairs: int
+    potential_duplicate_pairs: int
+    probability_warning: str
+    pairs: list[DuplicateCheckPair]

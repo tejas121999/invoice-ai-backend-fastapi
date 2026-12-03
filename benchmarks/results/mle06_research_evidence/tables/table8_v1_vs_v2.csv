@@ -1,0 +1,6 @@
+Aspect,v1 Pilot (26-case),v2 Final (90-case)
+Dataset size,26 pairs,90 pairs
+Binary pairs,26 pairs,75 pairs
+Test duplicates,1/7 (14%),5/26 (19%)
+LR test recall (dup),1.0000,0.0000
+RF test recall (dup),1.0000,0.4000

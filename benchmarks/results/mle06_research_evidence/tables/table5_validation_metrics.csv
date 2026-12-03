@@ -1,0 +1,4 @@
+Model,Accuracy,Precision (Dup),Recall (Dup),F1 (Dup),ROC-AUC
+Logistic Regression,0.6087,0.0000,0.0000,0.0000,0.4286
+Random Forest,0.5652,0.3333,0.4286,0.3750,0.4286
+Majority baseline,0.6957,undefined,0.0000,0.0000,N/A

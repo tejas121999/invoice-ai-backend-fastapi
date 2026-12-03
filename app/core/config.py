@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: SecretStr | None = None
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    DUPLICATE_CHECK_MAX_PAIRS: int = Field(default=1000, gt=0)
 
     UPLOAD_DIR: str = str(BASE_DIR / "uploads" / "invoices")
     MAX_FILE_SIZE_MB: int = 10

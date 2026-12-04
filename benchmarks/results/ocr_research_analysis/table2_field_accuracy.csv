@@ -1,0 +1,9 @@
+field,v2_correct,v2_expected_present,v2_accuracy_percent,v2_missing,v2_incorrect,v3_correct,v3_expected_present,v3_accuracy_percent,v3_missing,v3_incorrect
+invoiceNumber,4,10,40.0,6,0,10,10,100.0,0,0
+vendorName,1,10,10.0,6,3,4,10,40.0,0,6
+invoiceDate,2,10,20.0,6,2,7,10,70.0,0,3
+dueDate,3,10,30.0,6,1,7,10,70.0,0,3
+subtotal,3,10,30.0,7,0,10,10,100.0,0,0
+taxAmount,3,10,30.0,7,0,10,10,100.0,0,0
+totalAmount,3,10,30.0,7,0,10,10,100.0,0,0
+currency,4,10,40.0,6,0,10,10,100.0,0,0

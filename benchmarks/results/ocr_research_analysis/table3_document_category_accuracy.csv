@@ -1,0 +1,9 @@
+category,category_label,documents,execution_successes,execution_denominator,execution_percent,field_correct,field_denominator,field_accuracy_percent,core_correct,core_denominator,core_accuracy_percent
+single_page_digital_pdf,Single-page digital PDF,2,2,2,100.0,14,16,87.5,7,8,87.5
+multi_page_digital_pdf,Multi-page digital PDF,1,1,1,100.0,6,8,75.0,2,4,50.0
+single_page_scanned_pdf,Single-page simulated scan,2,2,2,100.0,14,16,87.5,7,8,87.5
+multi_page_scanned_pdf,Multi-page simulated scan,1,1,1,100.0,6,8,75.0,2,4,50.0
+mixed_pdf,Mixed PDF,1,1,1,100.0,6,8,75.0,2,4,50.0
+jpg_invoice,JPG invoice,1,1,1,100.0,6,8,75.0,3,4,75.0
+png_invoice,PNG invoice,1,1,1,100.0,8,8,100.0,4,4,100.0
+noisy_image,Noisy image,1,1,1,100.0,8,8,100.0,4,4,100.0

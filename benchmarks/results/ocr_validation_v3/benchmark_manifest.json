@@ -1,0 +1,544 @@
+{
+  "benchmark_id": "OCR-V02A-FIX",
+  "created_at": "2026-12-04T23:24:41.773521+05:30",
+  "baseline_manifest_sha256": "4b27e9debeb4247d58e581ad11fb04a77f47577823e2fe5c9ae7c648c3b9c167",
+  "baseline_evidence_sha256": {
+    "benchmark_manifest.json": "4b27e9debeb4247d58e581ad11fb04a77f47577823e2fe5c9ae7c648c3b9c167",
+    "extraction_results.csv": "89890649b1c01596795b19e90f7cf5cc3ba585230a38296049d1b98f7827a7b2",
+    "field_comparison.csv": "3cb8dfdfe719bb3119f2b9d2f5457494fbf9da9ac31855d531e3f4a879ecb3d0",
+    "OCR-V02A_VALIDATION_REPORT.md": "a9b6635641e058dad4e714be771084c0d3483c7a7e00dfd954dd1406e09506c2",
+    "processing_timings.csv": "33a9c76deb917785df3d2804640955674c489447d645eb7d0c5db1d2fb85d178",
+    "validation_summary.json": "43bc8fb15b42b3d0029192fedaf061823af992352023db89cd79838a68d128ff"
+  },
+  "baseline_evidence_unchanged": true,
+  "source_ground_truth": {
+    "path": "benchmarks\\ground_truth\\ocr_v02a_source_ground_truth.json",
+    "sha256": "674816fea1b42ac7102ae3eab0d7d7315c275e53a8e5747fd14e9d4e2740b1f9",
+    "unchanged": true
+  },
+  "derived_ground_truth": {
+    "path": "benchmarks\\ground_truth\\ocr_v02a_derived_ground_truth.json",
+    "sha256": "b1544ab24493a7713731d7509b3bae2b444b071cf288426c93953deb6bb56e25",
+    "unchanged": true
+  },
+  "source_inventory": [
+    {
+      "sample_id": "SRC-01",
+      "filename": "01_Acme_Office_Supplies.pdf",
+      "expected_sha256": "c82cc80621a544f3d6c459b9c5a798bca87f54a9676072be06af509c454eef93",
+      "actual_sha256": "c82cc80621a544f3d6c459b9c5a798bca87f54a9676072be06af509c454eef93",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-02",
+      "filename": "02_NovaTech_Consulting.pdf",
+      "expected_sha256": "487516b79376132bbea226bc63427964ca71da0d19cdf73cf6b309b07502ab50",
+      "actual_sha256": "487516b79376132bbea226bc63427964ca71da0d19cdf73cf6b309b07502ab50",
+      "sha256_match": true,
+      "expected_page_count": 2,
+      "actual_page_count": 2,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-03",
+      "filename": "03_Blue_Cedar_Logistics.pdf",
+      "expected_sha256": "2609d0891fb4dc02bcf8a5a3cc64918226ca04f7b993cefe7a611bf988dc859f",
+      "actual_sha256": "2609d0891fb4dc02bcf8a5a3cc64918226ca04f7b993cefe7a611bf988dc859f",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-04",
+      "filename": "04_Orchid_Print_Studio.pdf",
+      "expected_sha256": "63242b3f39af2b92e9e9b0300e2aeb6e50e974a3a4b10c5a062599481c9e3bda",
+      "actual_sha256": "63242b3f39af2b92e9e9b0300e2aeb6e50e974a3a4b10c5a062599481c9e3bda",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-05",
+      "filename": "05_Silverline_Equipment.pdf",
+      "expected_sha256": "fba660393501d7a68bc3fed5763029e11edbdfa4f84a8a95e6a9fc5af5f7e9d8",
+      "actual_sha256": "fba660393501d7a68bc3fed5763029e11edbdfa4f84a8a95e6a9fc5af5f7e9d8",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-06",
+      "filename": "06_Maple_Cloud_Services.pdf",
+      "expected_sha256": "81cda58b69dbce6b5a034adcad7599668ff6783a051bd2554bc09d52429fdd93",
+      "actual_sha256": "81cda58b69dbce6b5a034adcad7599668ff6783a051bd2554bc09d52429fdd93",
+      "sha256_match": true,
+      "expected_page_count": 2,
+      "actual_page_count": 2,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-07",
+      "filename": "07_Harbor_Facility_Care.pdf",
+      "expected_sha256": "04d08aa4f17f7313fd1e030ed6d2de244d2200c5c8952ad41a0de8363d17380c",
+      "actual_sha256": "04d08aa4f17f7313fd1e030ed6d2de244d2200c5c8952ad41a0de8363d17380c",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-08",
+      "filename": "08_Cobalt_Industrial_Tools.pdf",
+      "expected_sha256": "a95d84be21948cfe592f3353cf0c43a1c0001feeeb88a1158a654a31195aa772",
+      "actual_sha256": "a95d84be21948cfe592f3353cf0c43a1c0001feeeb88a1158a654a31195aa772",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-09",
+      "filename": "09_Juniper_Design_Works.pdf",
+      "expected_sha256": "b44620fa6c95c444b557319a1a9a32fcde4804fa8b6b30ca44be0daa4479c485",
+      "actual_sha256": "b44620fa6c95c444b557319a1a9a32fcde4804fa8b6b30ca44be0daa4479c485",
+      "sha256_match": true,
+      "expected_page_count": 1,
+      "actual_page_count": 1,
+      "page_count_match": true
+    },
+    {
+      "sample_id": "SRC-10",
+      "filename": "10_Atlas_Training_Solutions.pdf",
+      "expected_sha256": "b1da4c78c2b5398cbf8c7c4158f3cac321e800a9910bd2bbc97c2c194b524445",
+      "actual_sha256": "b1da4c78c2b5398cbf8c7c4158f3cac321e800a9910bd2bbc97c2c194b524445",
+      "sha256_match": true,
+      "expected_page_count": 2,
+      "actual_page_count": 2,
+      "page_count_match": true
+    }
+  ],
+  "benchmark_document_count": 10,
+  "coverage": {
+    "single_page_digital_pdf": 2,
+    "multi_page_digital_pdf": 1,
+    "single_page_scanned_pdf": 2,
+    "multi_page_scanned_pdf": 1,
+    "mixed_pdf": 1,
+    "jpg_invoice": 1,
+    "png_invoice": 1,
+    "noisy_image": 1
+  },
+  "documents": [
+    {
+      "document_id": "B01",
+      "filename": "01_Acme_Office_Supplies.pdf",
+      "document_type": "pdf",
+      "category": "single_page_digital_pdf",
+      "source_document_id": "SRC-01",
+      "source_filename": "01_Acme_Office_Supplies.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "original_authorized_digital_pdf"
+      },
+      "sha256": "c82cc80621a544f3d6c459b9c5a798bca87f54a9676072be06af509c454eef93",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0001",
+        "vendorName": "Acme Office Supplies",
+        "invoiceDate": "2026-11-11",
+        "dueDate": "2026-12-11",
+        "subtotal": "750.00",
+        "taxAmount": "75.00",
+        "totalAmount": "825.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\digital_pdf\\01_Acme_Office_Supplies.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B02",
+      "filename": "03_Blue_Cedar_Logistics.pdf",
+      "document_type": "pdf",
+      "category": "single_page_digital_pdf",
+      "source_document_id": "SRC-03",
+      "source_filename": "03_Blue_Cedar_Logistics.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "original_authorized_digital_pdf"
+      },
+      "sha256": "2609d0891fb4dc02bcf8a5a3cc64918226ca04f7b993cefe7a611bf988dc859f",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0003",
+        "vendorName": "Blue Cedar Logistics",
+        "invoiceDate": "2026-11-13",
+        "dueDate": "2026-12-13",
+        "subtotal": "2500.00",
+        "taxAmount": "250.00",
+        "totalAmount": "2750.00",
+        "currency": "EUR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\digital_pdf\\03_Blue_Cedar_Logistics.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B03",
+      "filename": "02_NovaTech_Consulting.pdf",
+      "document_type": "pdf",
+      "category": "multi_page_digital_pdf",
+      "source_document_id": "SRC-02",
+      "source_filename": "02_NovaTech_Consulting.pdf",
+      "expected_page_count": 2,
+      "transformation": {
+        "method": "original_authorized_digital_pdf"
+      },
+      "sha256": "487516b79376132bbea226bc63427964ca71da0d19cdf73cf6b309b07502ab50",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0002",
+        "vendorName": "NovaTech Consulting",
+        "invoiceDate": "2026-11-12",
+        "dueDate": "2026-12-12",
+        "subtotal": "1500.00",
+        "taxAmount": "150.00",
+        "totalAmount": "1650.00",
+        "currency": "USD"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\digital_pdf\\02_NovaTech_Consulting.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B04",
+      "filename": "SRC-01_single_page_scan.pdf",
+      "document_type": "pdf",
+      "category": "single_page_scanned_pdf",
+      "source_document_id": "SRC-01",
+      "source_filename": "01_Acme_Office_Supplies.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "rasterize_all_pages_and_embed_as_images",
+        "render_dpi": 220,
+        "embedded_text_layer": false
+      },
+      "sha256": "db9324230a0e3c69f96858dad4437e35875048adad2a4d45dcbdc5ba37020323",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0001",
+        "vendorName": "Acme Office Supplies",
+        "invoiceDate": "2026-11-11",
+        "dueDate": "2026-12-11",
+        "subtotal": "750.00",
+        "taxAmount": "75.00",
+        "totalAmount": "825.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\scanned_pdf\\SRC-01_single_page_scan.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B05",
+      "filename": "SRC-03_single_page_scan.pdf",
+      "document_type": "pdf",
+      "category": "single_page_scanned_pdf",
+      "source_document_id": "SRC-03",
+      "source_filename": "03_Blue_Cedar_Logistics.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "rasterize_all_pages_and_embed_as_images",
+        "render_dpi": 220,
+        "embedded_text_layer": false
+      },
+      "sha256": "8f6037f08902b6eb3842832d45ca84d7f9bcc92aa111705a0a299c9bf7759e80",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0003",
+        "vendorName": "Blue Cedar Logistics",
+        "invoiceDate": "2026-11-13",
+        "dueDate": "2026-12-13",
+        "subtotal": "2500.00",
+        "taxAmount": "250.00",
+        "totalAmount": "2750.00",
+        "currency": "EUR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\scanned_pdf\\SRC-03_single_page_scan.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B06",
+      "filename": "SRC-02_multi_page_scan.pdf",
+      "document_type": "pdf",
+      "category": "multi_page_scanned_pdf",
+      "source_document_id": "SRC-02",
+      "source_filename": "02_NovaTech_Consulting.pdf",
+      "expected_page_count": 2,
+      "transformation": {
+        "method": "rasterize_all_pages_and_embed_as_images",
+        "render_dpi": 220,
+        "embedded_text_layer": false
+      },
+      "sha256": "ee2d214d3239522672fd656fc3aa7d04195ec250049de9d5deb5b49787197c74",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0002",
+        "vendorName": "NovaTech Consulting",
+        "invoiceDate": "2026-11-12",
+        "dueDate": "2026-12-12",
+        "subtotal": "1500.00",
+        "taxAmount": "150.00",
+        "totalAmount": "1650.00",
+        "currency": "USD"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\multi_page_scanned\\SRC-02_multi_page_scan.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B07",
+      "filename": "SRC-02_mixed_digital_scanned.pdf",
+      "document_type": "pdf",
+      "category": "mixed_pdf",
+      "source_document_id": "SRC-02",
+      "source_filename": "02_NovaTech_Consulting.pdf",
+      "expected_page_count": 2,
+      "transformation": {
+        "method": "retain_page_1_as_digital_and_rasterize_page_2",
+        "render_dpi_page_2": 220,
+        "page_1_mode": "digital",
+        "page_2_mode": "scanned"
+      },
+      "sha256": "0910efc931d127324049f8faeaa164a9599cd6affca51c3d77c4255626ed6e1a",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0002",
+        "vendorName": "NovaTech Consulting",
+        "invoiceDate": "2026-11-12",
+        "dueDate": "2026-12-12",
+        "subtotal": "1500.00",
+        "taxAmount": "150.00",
+        "totalAmount": "1650.00",
+        "currency": "USD"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\scanned_pdf\\SRC-02_mixed_digital_scanned.pdf",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B08",
+      "filename": "SRC-01_invoice.jpg",
+      "document_type": "jpg",
+      "category": "jpg_invoice",
+      "source_document_id": "SRC-01",
+      "source_filename": "01_Acme_Office_Supplies.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "render_first_page_to_jpeg",
+        "render_dpi": 220,
+        "jpeg_quality": 95,
+        "subsampling": 0
+      },
+      "sha256": "cfc7332b7125d8da0f795d4b783fb0bfa9db83c04af4010fde0f4c90481b0f4d",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0001",
+        "vendorName": "Acme Office Supplies",
+        "invoiceDate": "2026-11-11",
+        "dueDate": "2026-12-11",
+        "subtotal": "750.00",
+        "taxAmount": "75.00",
+        "totalAmount": "825.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\images\\SRC-01_invoice.jpg",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B09",
+      "filename": "SRC-03_invoice.png",
+      "document_type": "png",
+      "category": "png_invoice",
+      "source_document_id": "SRC-03",
+      "source_filename": "03_Blue_Cedar_Logistics.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "render_first_page_to_png",
+        "render_dpi": 220
+      },
+      "sha256": "15a4c161d21ef7339eea53ca34423b1c0f365cd0766da6cad82acd646c7d0b68",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0003",
+        "vendorName": "Blue Cedar Logistics",
+        "invoiceDate": "2026-11-13",
+        "dueDate": "2026-12-13",
+        "subtotal": "2500.00",
+        "taxAmount": "250.00",
+        "totalAmount": "2750.00",
+        "currency": "EUR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\images\\SRC-03_invoice.png",
+      "sha256_verified": true
+    },
+    {
+      "document_id": "B10",
+      "filename": "SRC-03_noisy_seed_20261204.png",
+      "document_type": "png",
+      "category": "noisy_image",
+      "source_document_id": "SRC-03",
+      "source_filename": "03_Blue_Cedar_Logistics.pdf",
+      "expected_page_count": 1,
+      "transformation": {
+        "method": "render_first_page_to_png_then_additive_gaussian_noise",
+        "render_dpi": 220,
+        "random_seed": 20261204,
+        "noise_mean": 0.0,
+        "noise_standard_deviation_pixel_levels": 8.0,
+        "clip_range": [
+          0,
+          255
+        ]
+      },
+      "sha256": "d531dc65dd33480e0cc9ee9f91ca38814c9a9d8594faaf0ca38a459478ea0bfb",
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0003",
+        "vendorName": "Blue Cedar Logistics",
+        "invoiceDate": "2026-11-13",
+        "dueDate": "2026-12-13",
+        "subtotal": "2500.00",
+        "taxAmount": "250.00",
+        "totalAmount": "2750.00",
+        "currency": "EUR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "path": "benchmarks\\samples\\noisy_images\\SRC-03_noisy_seed_20261204.png",
+      "sha256_verified": true
+    }
+  ],
+  "configuration_correction": {
+    "source": "local .env TESSERACT_CMD",
+    "previous": "C:\\Program Files\\TessSSeract-OCR\\tesseract.exe",
+    "corrected": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+    "ocr_algorithm_or_parser_changed": false
+  },
+  "runtime_environment": {
+    "python_version": "3.12.5",
+    "pymupdf_version": "1.28.0",
+    "pillow_version": "12.3.0",
+    "opencv_version": "5.0.0",
+    "numpy_version": "2.4.6",
+    "pytesseract_version": "0.3.13",
+    "tesseract_version": "5.5.3.20260724",
+    "configured_tesseract_command": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+    "tesseract_path_executable": "C:\\Program Files\\Tesseract-OCR\\tesseract.EXE",
+    "tesseract_path_version": "tesseract v5.5.3.20260724",
+    "python_executable": "D:\\Invoice Data Extraction\\angular-python\\invoice-ai-backend-fastapi\\venv\\Scripts\\python.exe",
+    "ocr_language": "eng",
+    "available_languages": [
+      "eng",
+      "osd"
+    ]
+  },
+  "pipeline_functions": [
+    "app.utils.document_reader.read_pdf_text",
+    "app.utils.document_reader.read_image_text",
+    "app.utils.image_preprocessor.preprocess_image_for_ocr",
+    "pytesseract.image_to_string",
+    "app.utils.invoice_parser.parse_invoice_fields"
+  ],
+  "application_started": false,
+  "database_accessed": false,
+  "uploads_invoices_accessed": false
+}

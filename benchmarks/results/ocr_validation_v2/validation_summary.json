@@ -1,0 +1,303 @@
+{
+  "document_count": 10,
+  "document_execution_success_rate": {
+    "numerator": 3,
+    "denominator": 10,
+    "percentage": 30.0
+  },
+  "non_null_field_availability": {
+    "numerator": 29,
+    "denominator": 80,
+    "percentage": 36.25
+  },
+  "expected_present_field_availability": {
+    "numerator": 29,
+    "denominator": 80,
+    "percentage": 36.25
+  },
+  "expected_present_field_accuracy": {
+    "numerator": 23,
+    "denominator": 80,
+    "percentage": 28.75
+  },
+  "core_field_accuracy": {
+    "numerator": 10,
+    "denominator": 40,
+    "percentage": 25.0
+  },
+  "correctly_absent_optional_fields": {
+    "numerator": 0,
+    "denominator": 0,
+    "percentage": null
+  },
+  "all_four_core_fields_correct_documents": {
+    "numerator": 1,
+    "denominator": 10,
+    "percentage": 10.0
+  },
+  "counts": {
+    "expected_present_fields": 80,
+    "correct_expected_present_fields": 23,
+    "known_absent_fields": 0,
+    "correctly_absent_fields": 0,
+    "missing_expected_fields": 51,
+    "incorrect_extracted_fields": 6,
+    "unexpected_extracted_fields": 0,
+    "unknown_ground_truth_fields_excluded": 0,
+    "actual_non_null_field_values": 29,
+    "total_field_slots": 80
+  },
+  "per_field_expected_present_accuracy": {
+    "invoiceNumber": {
+      "numerator": 4,
+      "denominator": 10,
+      "percentage": 40.0
+    },
+    "vendorName": {
+      "numerator": 1,
+      "denominator": 10,
+      "percentage": 10.0
+    },
+    "invoiceDate": {
+      "numerator": 2,
+      "denominator": 10,
+      "percentage": 20.0
+    },
+    "dueDate": {
+      "numerator": 3,
+      "denominator": 10,
+      "percentage": 30.0
+    },
+    "subtotal": {
+      "numerator": 3,
+      "denominator": 10,
+      "percentage": 30.0
+    },
+    "taxAmount": {
+      "numerator": 3,
+      "denominator": 10,
+      "percentage": 30.0
+    },
+    "totalAmount": {
+      "numerator": 3,
+      "denominator": 10,
+      "percentage": 30.0
+    },
+    "currency": {
+      "numerator": 4,
+      "denominator": 10,
+      "percentage": 40.0
+    }
+  },
+  "unknown_ground_truth_values": [],
+  "durations_by_document_type": {
+    "jpg": {
+      "document_count": 1,
+      "reading_duration_ms": {
+        "total": 6721.512400021311,
+        "mean": 6721.512400021311
+      },
+      "parsing_duration_ms": {
+        "total": 0.0,
+        "mean": 0.0
+      },
+      "total_offline_processing_duration_ms": {
+        "total": 6724.061999993864,
+        "mean": 6724.061999993864
+      }
+    },
+    "pdf": {
+      "document_count": 7,
+      "reading_duration_ms": {
+        "total": 66332.12759991875,
+        "mean": 9476.018228559822
+      },
+      "parsing_duration_ms": {
+        "total": 68.27549991430715,
+        "mean": 9.753642844901021
+      },
+      "total_offline_processing_duration_ms": {
+        "total": 66413.1739999284,
+        "mean": 9487.596285704058
+      }
+    },
+    "png": {
+      "document_count": 2,
+      "reading_duration_ms": {
+        "total": 15585.407700040378,
+        "mean": 7792.703850020189
+      },
+      "parsing_duration_ms": {
+        "total": 0.0,
+        "mean": 0.0
+      },
+      "total_offline_processing_duration_ms": {
+        "total": 15608.809600002132,
+        "mean": 7804.404800001066
+      }
+    }
+  },
+  "per_document_core_results": [
+    {
+      "document_id": "B01",
+      "filename": "01_Acme_Office_Supplies.pdf",
+      "document_type": "pdf",
+      "category": "single_page_digital_pdf",
+      "execution_success": true,
+      "core_fields_correct": 3,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B02",
+      "filename": "03_Blue_Cedar_Logistics.pdf",
+      "document_type": "pdf",
+      "category": "single_page_digital_pdf",
+      "execution_success": true,
+      "core_fields_correct": 4,
+      "core_fields_total": 4,
+      "all_core_fields_correct": true
+    },
+    {
+      "document_id": "B03",
+      "filename": "02_NovaTech_Consulting.pdf",
+      "document_type": "pdf",
+      "category": "multi_page_digital_pdf",
+      "execution_success": true,
+      "core_fields_correct": 2,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B04",
+      "filename": "SRC-01_single_page_scan.pdf",
+      "document_type": "pdf",
+      "category": "single_page_scanned_pdf",
+      "execution_success": false,
+      "core_fields_correct": 0,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B05",
+      "filename": "SRC-03_single_page_scan.pdf",
+      "document_type": "pdf",
+      "category": "single_page_scanned_pdf",
+      "execution_success": false,
+      "core_fields_correct": 0,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B06",
+      "filename": "SRC-02_multi_page_scan.pdf",
+      "document_type": "pdf",
+      "category": "multi_page_scanned_pdf",
+      "execution_success": false,
+      "core_fields_correct": 0,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B07",
+      "filename": "SRC-02_mixed_digital_scanned.pdf",
+      "document_type": "pdf",
+      "category": "mixed_pdf",
+      "execution_success": false,
+      "core_fields_correct": 1,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B08",
+      "filename": "SRC-01_invoice.jpg",
+      "document_type": "jpg",
+      "category": "jpg_invoice",
+      "execution_success": false,
+      "core_fields_correct": 0,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B09",
+      "filename": "SRC-03_invoice.png",
+      "document_type": "png",
+      "category": "png_invoice",
+      "execution_success": false,
+      "core_fields_correct": 0,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    },
+    {
+      "document_id": "B10",
+      "filename": "SRC-03_noisy_seed_20261204.png",
+      "document_type": "png",
+      "category": "noisy_image",
+      "execution_success": false,
+      "core_fields_correct": 0,
+      "core_fields_total": 4,
+      "all_core_fields_correct": false
+    }
+  ],
+  "extraction_failures": [
+    {
+      "document_id": "B04",
+      "error": "Reader page errors: [{\"page_number\": 1, \"error\": \"processing failed\"}]",
+      "page_errors": [
+        {
+          "page_number": 1,
+          "error": "processing failed"
+        }
+      ]
+    },
+    {
+      "document_id": "B05",
+      "error": "Reader page errors: [{\"page_number\": 1, \"error\": \"processing failed\"}]",
+      "page_errors": [
+        {
+          "page_number": 1,
+          "error": "processing failed"
+        }
+      ]
+    },
+    {
+      "document_id": "B06",
+      "error": "Reader page errors: [{\"page_number\": 1, \"error\": \"processing failed\"}, {\"page_number\": 2, \"error\": \"processing failed\"}]",
+      "page_errors": [
+        {
+          "page_number": 1,
+          "error": "processing failed"
+        },
+        {
+          "page_number": 2,
+          "error": "processing failed"
+        }
+      ]
+    },
+    {
+      "document_id": "B07",
+      "error": "Reader page errors: [{\"page_number\": 2, \"error\": \"processing failed\"}]",
+      "page_errors": [
+        {
+          "page_number": 2,
+          "error": "processing failed"
+        }
+      ]
+    },
+    {
+      "document_id": "B08",
+      "error": "HTTPException: 500: Invoice file cannot be accessed. <- caused by TesseractNotFoundError: C:\\Program Files\\TessSSeract-OCR\\tesseract.exe is not installed or it's not in your PATH. See README file for more information.",
+      "page_errors": []
+    },
+    {
+      "document_id": "B09",
+      "error": "HTTPException: 500: Invoice file cannot be accessed. <- caused by TesseractNotFoundError: C:\\Program Files\\TessSSeract-OCR\\tesseract.exe is not installed or it's not in your PATH. See README file for more information.",
+      "page_errors": []
+    },
+    {
+      "document_id": "B10",
+      "error": "HTTPException: 500: Invoice file cannot be accessed. <- caused by TesseractNotFoundError: C:\\Program Files\\TessSSeract-OCR\\tesseract.exe is not installed or it's not in your PATH. See README file for more information.",
+      "page_errors": []
+    }
+  ]
+}

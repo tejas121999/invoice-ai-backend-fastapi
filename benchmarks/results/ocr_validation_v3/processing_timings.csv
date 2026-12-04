@@ -1,0 +1,11 @@
+document_id,filename,document_type,category,expected_page_count,actual_page_count,reading_duration_ms,parsing_duration_ms,total_offline_processing_duration_ms
+B01,01_Acme_Office_Supplies.pdf,pdf,single_page_digital_pdf,1,1,13.012000010348856,28.035500028636307,42.940600018482655
+B02,03_Blue_Cedar_Logistics.pdf,pdf,single_page_digital_pdf,1,1,15.354800038039684,3.16620001103729,19.841100031044334
+B03,02_NovaTech_Consulting.pdf,pdf,multi_page_digital_pdf,2,2,20.57789999525994,1.887099992018193,24.90750001743436
+B04,SRC-01_single_page_scan.pdf,pdf,single_page_scanned_pdf,1,1,13211.540999996942,2.7673000004142523,13215.238499979023
+B05,SRC-03_single_page_scan.pdf,pdf,single_page_scanned_pdf,1,1,12971.617300005164,1.8350000027567148,12974.986600049306
+B06,SRC-02_multi_page_scan.pdf,pdf,multi_page_scanned_pdf,2,2,24934.153299953323,4.628799972124398,24940.21780003095
+B07,SRC-02_mixed_digital_scanned.pdf,pdf,mixed_pdf,2,2,14374.114500009455,4.634200013242662,14380.267500004265
+B08,SRC-01_invoice.jpg,jpg,jpg_invoice,1,1,8199.986799969338,2.58979998761788,8203.617800027132
+B09,SRC-03_invoice.png,png,png_invoice,1,1,7666.86540003866,1.9444999634288251,7670.314000046346
+B10,SRC-03_noisy_seed_20261204.png,png,noisy_image,1,1,7764.504299964756,1.597900001797825,7780.02300002845

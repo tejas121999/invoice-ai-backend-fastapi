@@ -1,0 +1,33 @@
+sample_name,field_name,match_status,expected_present,actual_present,expected_value,actual_value,notes
+digital_single_page_1,invoice_number,correct,True,True,BWL-FRT-26091,BWL-FRT-26091,
+digital_single_page_1,vendor_name,correct,True,True,BLUEWAVE LOGISTICS,BLUEWAVE LOGISTICS,
+digital_single_page_1,invoice_date,correct,True,True,2026-11-08,2026-11-08,
+digital_single_page_1,total_amount,correct,True,True,24544.0,24544.0,
+digital_single_page_1,due_date,correct,True,True,2026-11-23,2026-11-23,
+digital_single_page_1,subtotal,correct,True,True,20800.0,20800.0,
+digital_single_page_1,tax_amount,correct,True,True,3744.0,3744.0,
+digital_single_page_1,currency,correct,True,True,INR,INR,
+digital_single_page_2,invoice_number,correct,True,True,4,4,
+digital_single_page_2,vendor_name,correctly_absent,False,False,,,"Expected: None, Got: None"
+digital_single_page_2,invoice_date,correct,True,True,2016-08-21,2016-08-21,
+digital_single_page_2,total_amount,correct,True,True,39.0,39.0,
+digital_single_page_2,due_date,correctly_absent,False,False,,,"Expected: None, Got: None"
+digital_single_page_2,subtotal,correctly_absent,False,False,,,"Expected: None, Got: None"
+digital_single_page_2,tax_amount,correctly_absent,False,False,,,"Expected: None, Got: None"
+digital_single_page_2,currency,correct,True,True,USD,USD,
+digital_multipage_1,invoice_number,correct,True,True,NT-2026-2045,NT-2026-2045,
+digital_multipage_1,vendor_name,correct,True,True,NovaTech Solutions Pvt. Ltd.,NovaTech Solutions Pvt. Ltd.,
+digital_multipage_1,invoice_date,correct,True,True,2026-11-18,2026-11-18,
+digital_multipage_1,total_amount,correct,True,True,82600.0,82600.0,
+digital_multipage_1,due_date,correct,True,True,2026-12-03,2026-12-03,
+digital_multipage_1,subtotal,correct,True,True,70000.0,70000.0,
+digital_multipage_1,tax_amount,correct,True,True,12600.0,12600.0,
+digital_multipage_1,currency,correct,True,True,INR,INR,
+scanned_multipage_1,invoice_number,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,vendor_name,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,invoice_date,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,total_amount,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,due_date,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,subtotal,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,tax_amount,correctly_absent,False,False,,,"Expected: None, Got: None"
+scanned_multipage_1,currency,correctly_absent,False,False,,,"Expected: None, Got: None"

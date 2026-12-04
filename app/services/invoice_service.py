@@ -138,7 +138,7 @@ def get_invoice_result_services(db: Session, invoice_id: int):
 
     if not invoice:
         raise HTTPException(
-            status_code=status.HTTP_404_BAD_REQUEST,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="Invoice not found."
         )
 
@@ -146,7 +146,7 @@ def get_invoice_result_services(db: Session, invoice_id: int):
 
     if not extract_data:
         raise HTTPException(
-            status_code=status.HTTP_404_BAD_REQUEST,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail="Invoice extraction result not found. Please process the invoice first."
         )
 

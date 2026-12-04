@@ -2,7 +2,102 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from app.routers.invoice_router import get_invoice_result
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+
+from app.core.config import settings
+from app.core.database import get_db
+from app.core.security import create_access_token, get_current_user
+from app.routers.invoice_router import get_invoice_result, router
+
+
+class InvoiceResultHttpTests(unittest.TestCase):
+    def setUp(self):
+        self.app = FastAPI()
+        self.app.include_router(router)
+        self.app.dependency_overrides[get_db] = lambda: object()
+        self.client = TestClient(self.app, raise_server_exceptions=False)
+
+    def tearDown(self):
+        self.client.close()
+
+    def authorize(self):
+        self.app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=1)
+
+    @patch("app.services.invoice_service.get_extracted_invoice_data_by_invoice_id")
+    @patch("app.services.invoice_service.get_invoice_by_id", return_value=None)
+    def test_missing_invoice_returns_not_found_detail(self, get_invoice, get_extracted):
+        self.authorize()
+        response = self.client.get("/api/invoices/999/result")
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json(), {"detail": "Invoice not found."})
+        get_invoice.assert_called_once()
+        get_extracted.assert_not_called()
+
+    @patch("app.services.invoice_service.save_extract_result")
+    @patch("app.routers.invoice_router.process_invoice_service")
+    @patch("app.services.invoice_service.get_extracted_invoice_data_by_invoice_id", return_value=None)
+    @patch("app.services.invoice_service.get_invoice_by_id", return_value=SimpleNamespace(id=42))
+    def test_existing_invoice_without_extraction_returns_not_found(
+        self, get_invoice, get_extracted, process_invoice, save_extraction
+    ):
+        self.authorize()
+        response = self.client.get("/api/invoices/42/result")
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.json(),
+            {"detail": "Invoice extraction result not found. Please process the invoice first."},
+        )
+        get_invoice.assert_called_once()
+        get_extracted.assert_called_once()
+        process_invoice.assert_not_called()
+        save_extraction.assert_not_called()
+
+    @patch("app.services.invoice_service.get_extracted_invoice_data_by_invoice_id")
+    @patch("app.services.invoice_service.get_invoice_by_id")
+    def test_existing_invoice_result_preserves_response(self, get_invoice, get_extracted):
+        self.authorize()
+        get_invoice.return_value = SimpleNamespace(
+            id=42, processingStatus="processed", fileName="invoice.pdf",
+            filePath="uploads/invoices/invoice.pdf", uploadedAt=None, rawText="Invoice text",
+        )
+        get_extracted.return_value = SimpleNamespace(
+            updatedAt=None, extractedFieldsJson={"invoiceNumber": "INV-42"},
+            confidenceJson={"invoiceNumber": 0.95}, reviewedFieldsJson={}, isReviewed=False,
+        )
+        response = self.client.get("/api/invoices/42/result")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["fields"], {"invoiceNumber": "INV-42"})
+        self.assertEqual(response.json()["data"]["rawText"], "Invoice text")
+        self.assertFalse(response.json()["data"]["isReviewed"])
+
+    @patch("app.services.invoice_service.get_invoice_by_id")
+    def test_authentication_remains_required(self, get_invoice):
+        response = self.client.get("/api/invoices/999/result")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.headers["www-authenticate"], "Bearer")
+        get_invoice.assert_not_called()
+
+    @patch("app.services.invoice_service.get_invoice_by_id", return_value=None)
+    @patch("app.core.security.get_user_by_id", return_value=SimpleNamespace(id=7))
+    def test_valid_authenticated_user_reaches_missing_invoice_response(self, get_user, get_invoice):
+        with patch.object(settings, "JWT_SECRET_KEY", SecretStr("isolated-test-key-not-a-real-credential")):
+            token = create_access_token(7)
+            response = self.client.get(
+                "/api/invoices/999/result", headers={"Authorization": f"Bearer {token}"}
+            )
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json(), {"detail": "Invoice not found."})
+        get_user.assert_called_once()
+        get_invoice.assert_called_once()
+
+    @patch("app.services.invoice_service.get_invoice_by_id", side_effect=RuntimeError("test failure"))
+    def test_unexpected_error_is_not_converted_to_404(self, get_invoice):
+        self.authorize()
+        response = self.client.get("/api/invoices/999/result")
+        self.assertEqual(response.status_code, 500)
+        get_invoice.assert_called_once()
 
 
 class InvoiceResultReviewedFieldsTests(unittest.TestCase):

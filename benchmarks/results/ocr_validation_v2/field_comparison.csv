@@ -1,0 +1,81 @@
+document_id,filename,field_name,expected_value,actual_value,expected_status,expected_present,actual_present,match_status,notes
+B01,01_Acme_Office_Supplies.pdf,invoiceNumber,SYN-2026-0001,SYN-2026-0001,present,True,True,correct,
+B01,01_Acme_Office_Supplies.pdf,vendorName,Acme Office Supplies,Acme Office Supplies INVOICE,present,True,True,incorrect,Normalized expected='acme office supplies'; actual='acme office supplies invoice'.
+B01,01_Acme_Office_Supplies.pdf,invoiceDate,2026-11-11,2026-11-11,present,True,True,correct,
+B01,01_Acme_Office_Supplies.pdf,dueDate,2026-12-11,2026-11-12,present,True,True,incorrect,Normalized expected='2026-12-11'; actual='2026-11-12'.
+B01,01_Acme_Office_Supplies.pdf,subtotal,750.00,750.0,present,True,True,correct,
+B01,01_Acme_Office_Supplies.pdf,taxAmount,75.00,75.0,present,True,True,correct,
+B01,01_Acme_Office_Supplies.pdf,totalAmount,825.00,825.0,present,True,True,correct,
+B01,01_Acme_Office_Supplies.pdf,currency,INR,INR,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,invoiceNumber,SYN-2026-0003,SYN-2026-0003,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,vendorName,Blue Cedar Logistics,Blue Cedar Logistics,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,invoiceDate,2026-11-13,2026-11-13,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,dueDate,2026-12-13,2026-12-13,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,subtotal,2500.00,2500.0,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,taxAmount,250.00,250.0,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,totalAmount,2750.00,2750.0,present,True,True,correct,
+B02,03_Blue_Cedar_Logistics.pdf,currency,EUR,EUR,present,True,True,correct,
+B03,02_NovaTech_Consulting.pdf,invoiceNumber,SYN-2026-0002,SYN-2026-0002,present,True,True,correct,
+B03,02_NovaTech_Consulting.pdf,vendorName,NovaTech Consulting,NovaTech Consulting Bill To: Example Research Buyer Test Accounts Payable Department,present,True,True,incorrect,Normalized expected='novatech consulting'; actual='novatech consulting bill to: example research buyer test accounts payable department'.
+B03,02_NovaTech_Consulting.pdf,invoiceDate,2026-11-12,2026-12-11,present,True,True,incorrect,Normalized expected='2026-11-12'; actual='2026-12-11'.
+B03,02_NovaTech_Consulting.pdf,dueDate,2026-12-12,2026-12-12,present,True,True,correct,
+B03,02_NovaTech_Consulting.pdf,subtotal,1500.00,1500.0,present,True,True,correct,
+B03,02_NovaTech_Consulting.pdf,taxAmount,150.00,150.0,present,True,True,correct,
+B03,02_NovaTech_Consulting.pdf,totalAmount,1650.00,1650.0,present,True,True,correct,
+B03,02_NovaTech_Consulting.pdf,currency,USD,USD,present,True,True,correct,
+B04,SRC-01_single_page_scan.pdf,invoiceNumber,SYN-2026-0001,,present,True,False,missing,Expected 'SYN-2026-0001'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,vendorName,Acme Office Supplies,,present,True,False,missing,Expected 'Acme Office Supplies'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,invoiceDate,2026-11-11,,present,True,False,missing,Expected '2026-11-11'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,dueDate,2026-12-11,,present,True,False,missing,Expected '2026-12-11'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,subtotal,750.00,,present,True,False,missing,Expected '750.00'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,taxAmount,75.00,,present,True,False,missing,Expected '75.00'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,totalAmount,825.00,,present,True,False,missing,Expected '825.00'; extracted no value.
+B04,SRC-01_single_page_scan.pdf,currency,INR,,present,True,False,missing,Expected 'INR'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,invoiceNumber,SYN-2026-0003,,present,True,False,missing,Expected 'SYN-2026-0003'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,vendorName,Blue Cedar Logistics,,present,True,False,missing,Expected 'Blue Cedar Logistics'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,invoiceDate,2026-11-13,,present,True,False,missing,Expected '2026-11-13'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,dueDate,2026-12-13,,present,True,False,missing,Expected '2026-12-13'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,subtotal,2500.00,,present,True,False,missing,Expected '2500.00'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,taxAmount,250.00,,present,True,False,missing,Expected '250.00'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,totalAmount,2750.00,,present,True,False,missing,Expected '2750.00'; extracted no value.
+B05,SRC-03_single_page_scan.pdf,currency,EUR,,present,True,False,missing,Expected 'EUR'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,invoiceNumber,SYN-2026-0002,,present,True,False,missing,Expected 'SYN-2026-0002'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,vendorName,NovaTech Consulting,,present,True,False,missing,Expected 'NovaTech Consulting'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,invoiceDate,2026-11-12,,present,True,False,missing,Expected '2026-11-12'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,dueDate,2026-12-12,,present,True,False,missing,Expected '2026-12-12'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,subtotal,1500.00,,present,True,False,missing,Expected '1500.00'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,taxAmount,150.00,,present,True,False,missing,Expected '150.00'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,totalAmount,1650.00,,present,True,False,missing,Expected '1650.00'; extracted no value.
+B06,SRC-02_multi_page_scan.pdf,currency,USD,,present,True,False,missing,Expected 'USD'; extracted no value.
+B07,SRC-02_mixed_digital_scanned.pdf,invoiceNumber,SYN-2026-0002,SYN-2026-0002,present,True,True,correct,
+B07,SRC-02_mixed_digital_scanned.pdf,vendorName,NovaTech Consulting,NovaTech Consulting Bill To: Example Research Buyer Test Accounts Payable Department,present,True,True,incorrect,Normalized expected='novatech consulting'; actual='novatech consulting bill to: example research buyer test accounts payable department'.
+B07,SRC-02_mixed_digital_scanned.pdf,invoiceDate,2026-11-12,2026-12-11,present,True,True,incorrect,Normalized expected='2026-11-12'; actual='2026-12-11'.
+B07,SRC-02_mixed_digital_scanned.pdf,dueDate,2026-12-12,2026-12-12,present,True,True,correct,
+B07,SRC-02_mixed_digital_scanned.pdf,subtotal,1500.00,,present,True,False,missing,Expected '1500.00'; extracted no value.
+B07,SRC-02_mixed_digital_scanned.pdf,taxAmount,150.00,,present,True,False,missing,Expected '150.00'; extracted no value.
+B07,SRC-02_mixed_digital_scanned.pdf,totalAmount,1650.00,,present,True,False,missing,Expected '1650.00'; extracted no value.
+B07,SRC-02_mixed_digital_scanned.pdf,currency,USD,USD,present,True,True,correct,
+B08,SRC-01_invoice.jpg,invoiceNumber,SYN-2026-0001,,present,True,False,missing,Expected 'SYN-2026-0001'; extracted no value.
+B08,SRC-01_invoice.jpg,vendorName,Acme Office Supplies,,present,True,False,missing,Expected 'Acme Office Supplies'; extracted no value.
+B08,SRC-01_invoice.jpg,invoiceDate,2026-11-11,,present,True,False,missing,Expected '2026-11-11'; extracted no value.
+B08,SRC-01_invoice.jpg,dueDate,2026-12-11,,present,True,False,missing,Expected '2026-12-11'; extracted no value.
+B08,SRC-01_invoice.jpg,subtotal,750.00,,present,True,False,missing,Expected '750.00'; extracted no value.
+B08,SRC-01_invoice.jpg,taxAmount,75.00,,present,True,False,missing,Expected '75.00'; extracted no value.
+B08,SRC-01_invoice.jpg,totalAmount,825.00,,present,True,False,missing,Expected '825.00'; extracted no value.
+B08,SRC-01_invoice.jpg,currency,INR,,present,True,False,missing,Expected 'INR'; extracted no value.
+B09,SRC-03_invoice.png,invoiceNumber,SYN-2026-0003,,present,True,False,missing,Expected 'SYN-2026-0003'; extracted no value.
+B09,SRC-03_invoice.png,vendorName,Blue Cedar Logistics,,present,True,False,missing,Expected 'Blue Cedar Logistics'; extracted no value.
+B09,SRC-03_invoice.png,invoiceDate,2026-11-13,,present,True,False,missing,Expected '2026-11-13'; extracted no value.
+B09,SRC-03_invoice.png,dueDate,2026-12-13,,present,True,False,missing,Expected '2026-12-13'; extracted no value.
+B09,SRC-03_invoice.png,subtotal,2500.00,,present,True,False,missing,Expected '2500.00'; extracted no value.
+B09,SRC-03_invoice.png,taxAmount,250.00,,present,True,False,missing,Expected '250.00'; extracted no value.
+B09,SRC-03_invoice.png,totalAmount,2750.00,,present,True,False,missing,Expected '2750.00'; extracted no value.
+B09,SRC-03_invoice.png,currency,EUR,,present,True,False,missing,Expected 'EUR'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,invoiceNumber,SYN-2026-0003,,present,True,False,missing,Expected 'SYN-2026-0003'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,vendorName,Blue Cedar Logistics,,present,True,False,missing,Expected 'Blue Cedar Logistics'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,invoiceDate,2026-11-13,,present,True,False,missing,Expected '2026-11-13'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,dueDate,2026-12-13,,present,True,False,missing,Expected '2026-12-13'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,subtotal,2500.00,,present,True,False,missing,Expected '2500.00'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,taxAmount,250.00,,present,True,False,missing,Expected '250.00'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,totalAmount,2750.00,,present,True,False,missing,Expected '2750.00'; extracted no value.
+B10,SRC-03_noisy_seed_20261204.png,currency,EUR,,present,True,False,missing,Expected 'EUR'; extracted no value.

@@ -1,0 +1,353 @@
+document_id,filename,document_type,category,source_document_id,source_filename,expected_page_count,actual_page_count,page_extraction_modes,raw_extracted_text,raw_text_length,reading_duration_ms,parsing_duration_ms,total_offline_processing_duration_ms,execution_success,extraction_error,page_errors,invoice_number,invoice_number_confidence,vendor_name,vendor_name_confidence,invoice_date,invoice_date_confidence,due_date,due_date_confidence,subtotal,subtotal_confidence,tax_amount,tax_amount_confidence,total_amount,total_amount_confidence,currency,currency_confidence
+B01,01_Acme_Office_Supplies.pdf,pdf,single_page_digital_pdf,SRC-01,01_Acme_Office_Supplies.pdf,1,1,"[{""mode"": ""embedded_text"", ""page_number"": 1}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+Acme Office Supplies
+ Vendor Name: Acme Office Supplies
+ INVOICE
+
+   Invoice Number              SYN-2026-0001
+
+   Invoice Date                 2026-11-11
+
+  Currency                  INR
+
+  Due Date                    2026-12-11
+
+
+  Bill To: Example Research Buyer
+ Test Accounts Payable Department
+ Fictional address - research use only
+
+ Description of charges
+
+  Description                              Qty        Unit price         Amount
+
+   Office stationery                           2          375.00              750.00
+
+
+
+   Subtotal                                               750.00
+
+  Tax Amount                                            75.00
+
+   Total Amount                                      INR 825.00
+
+
+
+ Authorized for synthetic research testing only.
+ No payment is requested. All parties and amounts are fictional.
+
+
+
+
+
+SYNTHETIC - NOT PAYABLE                                                            Page 1 of 1",990,13.012000010348856,28.035500028636307,42.940600018482655,True,,[],SYN-2026-0001,0.95,Acme Office Supplies INVOICE,0.95,2026-11-11,0.95,2026-11-12,0.95,750.0,0.93,75.0,0.98,825.0,0.73,INR,0.9
+B02,03_Blue_Cedar_Logistics.pdf,pdf,single_page_digital_pdf,SRC-03,03_Blue_Cedar_Logistics.pdf,1,1,"[{""mode"": ""embedded_text"", ""page_number"": 1}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+INVOICE
+ Vendor Name: Blue Cedar Logistics
+
+   Invoice Number              SYN-2026-0003
+
+   Invoice Date                 2026-11-13
+
+  Currency               EUR
+
+  Due Date                    2026-12-13
+
+
+  Bill To: Example Research Buyer
+ Test Accounts Payable Department
+ Fictional address - research use only
+
+ Description of charges
+
+  Description                              Qty        Unit price         Amount
+
+   Freight service                            4          625.00             2500.00
+
+
+
+   Subtotal                                              2500.00
+
+  Tax Amount                                           250.00
+
+   Total Amount                               EUR 2750.00
+
+
+
+ Authorized for synthetic research testing only.
+ No payment is requested. All parties and amounts are fictional.
+
+
+
+
+
+SYNTHETIC - NOT PAYABLE                                                            Page 1 of 1",958,15.354800038039684,3.16620001103729,19.841100031044334,True,,[],SYN-2026-0003,0.95,Blue Cedar Logistics,0.95,2026-11-13,0.95,2026-12-13,0.95,2500.0,0.93,250.0,0.98,2750.0,0.73,EUR,0.9
+B03,02_NovaTech_Consulting.pdf,pdf,multi_page_digital_pdf,SRC-02,02_NovaTech_Consulting.pdf,2,2,"[{""mode"": ""embedded_text"", ""page_number"": 1}, {""mode"": ""embedded_text"", ""page_number"": 2}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+INVOICE | NovaTech Consulting
+ Vendor Name: NovaTech Consulting
+
+  Bill To: Example Research Buyer
+ Test Accounts Payable Department
+ Fictional address - research use only
+
+   Invoice Number              SYN-2026-0002
+
+   Invoice Date                 2026-11-12
+
+  Currency               USD
+
+  Due Date                    2026-12-12
+
+
+ Itemized services
+
+  Description                              Qty        Unit price         Amount
+
+   Technical consulting                       3          500.00             1500.00
+
+
+ Financial summary continues on page 2.
+
+
+
+
+
+SYNTHETIC - NOT PAYABLE                                                            Page 1 of 2
+
+[Page 2]
+INVOICE / Financial summary
+ Invoice Number: SYN-2026-0002
+
+
+
+
+   Subtotal                                              1500.00
+
+  Tax Amount                                           150.00
+
+   Total Amount                               USD 1650.00
+
+
+
+ Authorized for synthetic research testing only.
+ No payment is requested. All parties and amounts are fictional.
+
+
+
+
+
+SYNTHETIC - NOT PAYABLE                                                            Page 2 of 2",1186,20.57789999525994,1.887099992018193,24.90750001743436,True,,[],SYN-2026-0002,0.95,NovaTech Consulting Bill To: Example Research Buyer Test Accounts Payable Department,0.95,2026-12-11,0.95,2026-12-12,0.95,1500.0,0.93,150.0,0.98,1650.0,0.73,USD,0.9
+B04,SRC-01_single_page_scan.pdf,pdf,single_page_scanned_pdf,SRC-01,01_Acme_Office_Supplies.pdf,1,1,"[{""mode"": ""ocr"", ""page_number"": 1}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+
+Acme Office Supplies
+
+Vendor Name: Acme Office Supplies
+
+INVOICE
+Invoice Number SYN-2026-0001
+Invoice Date 2026-11-11
+Currency INR
+Due Date 2026-12-11
+
+Bill To: Example Research Buyer
+
+Test Accounts Payable Department
+
+Fictional address - research use only
+
+Description of charges
+Qty) Unit price) (Amount)
+Office stationery 2 375.00 750.00
+Subtotal 750.00
+Tax Amount 75.00
+Total Amount INR 825.00
+
+Authorized for synthetic research testing only.
+
+No payment is requested. All parties and amounts are fictional.
+
+SYNTHETIC - NOT PAYABLE Page 1 of 1",596,13211.540999996942,2.7673000004142523,13215.238499979023,True,,[],SYN-2026-0001,0.95,Acme Office Supplies INVOICE,0.95,2026-11-11,0.95,2026-11-12,0.95,750.0,0.93,75.0,0.98,825.0,0.73,INR,0.9
+B05,SRC-03_single_page_scan.pdf,pdf,single_page_scanned_pdf,SRC-03,03_Blue_Cedar_Logistics.pdf,1,1,"[{""mode"": ""ocr"", ""page_number"": 1}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+
+Vendor Name: Blue Cedar Logistics
+Invoice Number SYN-2026-0003
+Invoice Date 2026-11-13
+Currency EUR
+Due Date 2026-12-13
+
+Bill To: Example Research Buyer
+
+Test Accounts Payable Department
+
+Fictional address - research use only
+
+Description of charges
+Qty) Unit price) (Amount)
+Freight service 4 625.00 2500.00
+Subtotal 2500.00
+Tax Amount 250.00
+Total Amount EUR 2750.00
+
+Authorized for synthetic research testing only.
+
+No payment is requested. All parties and amounts are fictional.
+
+SYNTHETIC - NOT PAYABLE Page 1 of 1",567,12971.617300005164,1.8350000027567148,12974.986600049306,True,,[],SYN-2026-0003,0.95,Blue Cedar Logistics,0.95,2026-11-13,0.95,2026-12-13,0.95,2500.0,0.93,250.0,0.98,2750.0,0.73,EUR,0.9
+B06,SRC-02_multi_page_scan.pdf,pdf,multi_page_scanned_pdf,SRC-02,02_NovaTech_Consulting.pdf,2,2,"[{""mode"": ""ocr"", ""page_number"": 1}, {""mode"": ""ocr"", ""page_number"": 2}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+INVOICE | NovaTech Consulting
+Vendor Name: NovaTech Consulting
+Bill To: Example Research Buyer
+Test Accounts Payable Department
+Fictional address - research use only
+Invoice Number SYN-2026-0002
+Invoice Date 2026-11-12
+Currency USD
+Due Date 2026-12-12
+Itemized services
+ey Unit price) Amount}
+Technical consulting 3 500.00 1500.00
+Financial summary continues on page 2.
+SYNTHETIC - NOT PAYABLE Page 1 of 2
+
+[Page 2]
+INVOICE / Financial summary
+Invoice Number: SYN-2026-0002
+Subtotal 1500.00
+Tax Amount 150.00
+Total Amount USD 1650.00
+Authorized for synthetic research testing only.
+No payment is requested. All parties and amounts are fictional.
+SYNTHETIC - NOT PAYABLE Page 2 of 2",728,24934.153299953323,4.628799972124398,24940.21780003095,True,,[],SYN-2026-0002,0.95,NovaTech Consulting Bill To: Example Research Buyer Test Accounts Payable Department,0.95,2026-12-11,0.95,2026-12-12,0.95,1500.0,0.93,150.0,0.98,1650.0,0.73,USD,0.9
+B07,SRC-02_mixed_digital_scanned.pdf,pdf,mixed_pdf,SRC-02,02_NovaTech_Consulting.pdf,2,2,"[{""mode"": ""embedded_text"", ""page_number"": 1}, {""mode"": ""ocr"", ""page_number"": 2}]","[Page 1]
+SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+INVOICE | NovaTech Consulting
+ Vendor Name: NovaTech Consulting
+
+  Bill To: Example Research Buyer
+ Test Accounts Payable Department
+ Fictional address - research use only
+
+   Invoice Number              SYN-2026-0002
+
+   Invoice Date                 2026-11-12
+
+  Currency               USD
+
+  Due Date                    2026-12-12
+
+
+ Itemized services
+
+  Description                              Qty        Unit price         Amount
+
+   Technical consulting                       3          500.00             1500.00
+
+
+ Financial summary continues on page 2.
+
+
+
+
+
+SYNTHETIC - NOT PAYABLE                                                            Page 1 of 2
+
+[Page 2]
+INVOICE / Financial summary
+Invoice Number: SYN-2026-0002
+Subtotal 1500.00
+Tax Amount 150.00
+Total Amount USD 1650.00
+Authorized for synthetic research testing only.
+No payment is requested. All parties and amounts are fictional.
+SYNTHETIC - NOT PAYABLE Page 2 of 2",985,14374.114500009455,4.634200013242662,14380.267500004265,True,,[],SYN-2026-0002,0.95,NovaTech Consulting Bill To: Example Research Buyer Test Accounts Payable Department,0.95,2026-12-11,0.95,2026-12-12,0.95,1500.0,0.93,150.0,0.98,1650.0,0.73,USD,0.9
+B08,SRC-01_invoice.jpg,jpg,jpg_invoice,SRC-01,01_Acme_Office_Supplies.pdf,1,1,"[{""mode"": ""ocr"", ""page_number"": 1}]","SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+
+Acme Office Supplies
+
+Vendor Name: Acme Office Supplies
+
+INVOICE
+Invoice Number SYN-2026-0001
+Invoice Date 2026-11-11
+Currency INR
+Due Date 2026-12-11
+
+Bill To: Example Research Buyer
+
+Test Accounts Payable Department
+
+Fictional address - research use only
+
+Description of charges
+
+cQty) Unit price) ‘Amount)
+Office stationery 2 375.00 750.00
+Subtotal 750.00
+Tax Amount 75.00
+Total Amount INR 825.00
+
+Authorized for synthetic research testing only.
+
+No payment is requested. All parties and amounts are fictional.
+
+SYNTHETIC - NOT PAYABLE Page 1 of 1",589,8199.986799969338,2.58979998761788,8203.617800027132,True,,[],SYN-2026-0001,0.95,Acme Office Supplies INVOICE,0.95,2026-11-11,0.95,2026-11-12,0.95,750.0,0.93,75.0,0.98,825.0,0.73,INR,0.9
+B09,SRC-03_invoice.png,png,png_invoice,SRC-03,03_Blue_Cedar_Logistics.pdf,1,1,"[{""mode"": ""ocr"", ""page_number"": 1}]","SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+
+Vendor Name: Blue Cedar Logistics
+Invoice Number SYN-2026-0003
+Invoice Date 2026-11-13
+Currency EUR
+Due Date 2026-12-13
+
+Bill To: Example Research Buyer
+
+Test Accounts Payable Department
+
+Fictional address - research use only
+
+Description of charges
+
+‘oty Unit price) {amount
+Freight service 4 625.00 2500.00
+Subtotal 2500.00
+Tax Amount 250.00
+Total Amount EUR 2750.00
+
+Authorized for synthetic research testing only.
+
+No payment is requested. All parties and amounts are fictional.
+
+SYNTHETIC - NOT PAYABLE Page 1 of 1",558,7666.86540003866,1.9444999634288251,7670.314000046346,True,,[],SYN-2026-0003,0.95,Blue Cedar Logistics,0.95,2026-11-13,0.95,2026-12-13,0.95,2500.0,0.93,250.0,0.98,2750.0,0.73,EUR,0.9
+B10,SRC-03_noisy_seed_20261204.png,png,noisy_image,SRC-03,03_Blue_Cedar_Logistics.pdf,1,1,"[{""mode"": ""ocr"", ""page_number"": 1}]","SYNTHETIC TEST DOCUMENT / NOT PAYABLE
+
+Vendor Name: Blue Cedar Logistics
+Invoice Number SYN-2026-0003
+Invoice Date 2026-11-13
+Currency EUR
+Due Date 2026-12-13
+
+Bill To: Example Research Buyer
+
+Test Accounts Payable Department
+
+Fictional address - research use only
+
+Description of charges
+
+(Oty Unit price) Amount)
+Freight service 4 625.00 2500.00
+Subtotal 2500.00
+Tax Amount 250.00
+Total Amount EUR 2750.00
+
+Authorized for synthetic research testing only.
+
+No payment is requested. All parties and amounts are fictional.
+
+SYNTHETIC - NOT PAYABLE Page 1 of 1",558,7764.504299964756,1.597900001797825,7780.02300002845,True,,[],SYN-2026-0003,0.95,Blue Cedar Logistics,0.95,2026-11-13,0.95,2026-12-13,0.95,2500.0,0.93,250.0,0.98,2750.0,0.73,EUR,0.9

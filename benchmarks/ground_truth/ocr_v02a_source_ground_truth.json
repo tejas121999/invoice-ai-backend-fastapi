@@ -1,0 +1,286 @@
+{
+  "schema_version": "1.0",
+  "provenance": "Expected values authored from synthetic invoice specifications before PDF generation; not OCR or parser outputs.",
+  "samples": [
+    {
+      "sample_id": "SRC-01",
+      "filename": "01_Acme_Office_Supplies.pdf",
+      "category": "digital_pdf",
+      "source_document": "01_Acme_Office_Supplies.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0001",
+        "vendorName": "Acme Office Supplies",
+        "invoiceDate": "2026-11-11",
+        "dueDate": "2026-12-11",
+        "subtotal": "750.00",
+        "taxAmount": "75.00",
+        "totalAmount": "825.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "c82cc80621a544f3d6c459b9c5a798bca87f54a9676072be06af509c454eef93"
+    },
+    {
+      "sample_id": "SRC-02",
+      "filename": "02_NovaTech_Consulting.pdf",
+      "category": "digital_pdf",
+      "source_document": "02_NovaTech_Consulting.pdf",
+      "expected_page_count": 2,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0002",
+        "vendorName": "NovaTech Consulting",
+        "invoiceDate": "2026-11-12",
+        "dueDate": "2026-12-12",
+        "subtotal": "1500.00",
+        "taxAmount": "150.00",
+        "totalAmount": "1650.00",
+        "currency": "USD"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "487516b79376132bbea226bc63427964ca71da0d19cdf73cf6b309b07502ab50"
+    },
+    {
+      "sample_id": "SRC-03",
+      "filename": "03_Blue_Cedar_Logistics.pdf",
+      "category": "digital_pdf",
+      "source_document": "03_Blue_Cedar_Logistics.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0003",
+        "vendorName": "Blue Cedar Logistics",
+        "invoiceDate": "2026-11-13",
+        "dueDate": "2026-12-13",
+        "subtotal": "2500.00",
+        "taxAmount": "250.00",
+        "totalAmount": "2750.00",
+        "currency": "EUR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "2609d0891fb4dc02bcf8a5a3cc64918226ca04f7b993cefe7a611bf988dc859f"
+    },
+    {
+      "sample_id": "SRC-04",
+      "filename": "04_Orchid_Print_Studio.pdf",
+      "category": "digital_pdf",
+      "source_document": "04_Orchid_Print_Studio.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0004",
+        "vendorName": "Orchid Print Studio",
+        "invoiceDate": "2026-11-14",
+        "dueDate": null,
+        "subtotal": "3750.00",
+        "taxAmount": null,
+        "totalAmount": "3750.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "absent",
+        "subtotal": "present",
+        "taxAmount": "absent",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "63242b3f39af2b92e9e9b0300e2aeb6e50e974a3a4b10c5a062599481c9e3bda"
+    },
+    {
+      "sample_id": "SRC-05",
+      "filename": "05_Silverline_Equipment.pdf",
+      "category": "digital_pdf",
+      "source_document": "05_Silverline_Equipment.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0005",
+        "vendorName": "Silverline Equipment",
+        "invoiceDate": "2026-11-15",
+        "dueDate": "2026-12-15",
+        "subtotal": "5250.00",
+        "taxAmount": "525.00",
+        "totalAmount": "5775.00",
+        "currency": "GBP"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "fba660393501d7a68bc3fed5763029e11edbdfa4f84a8a95e6a9fc5af5f7e9d8"
+    },
+    {
+      "sample_id": "SRC-06",
+      "filename": "06_Maple_Cloud_Services.pdf",
+      "category": "digital_pdf",
+      "source_document": "06_Maple_Cloud_Services.pdf",
+      "expected_page_count": 2,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0006",
+        "vendorName": "Maple Cloud Services",
+        "invoiceDate": "2026-11-16",
+        "dueDate": "2026-12-16",
+        "subtotal": "7000.00",
+        "taxAmount": "700.00",
+        "totalAmount": "7700.00",
+        "currency": "USD"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "81cda58b69dbce6b5a034adcad7599668ff6783a051bd2554bc09d52429fdd93"
+    },
+    {
+      "sample_id": "SRC-07",
+      "filename": "07_Harbor_Facility_Care.pdf",
+      "category": "digital_pdf",
+      "source_document": "07_Harbor_Facility_Care.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0007",
+        "vendorName": "Harbor Facility Care",
+        "invoiceDate": "2026-11-17",
+        "dueDate": null,
+        "subtotal": "9000.00",
+        "taxAmount": null,
+        "totalAmount": "9000.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "absent",
+        "subtotal": "present",
+        "taxAmount": "absent",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "04d08aa4f17f7313fd1e030ed6d2de244d2200c5c8952ad41a0de8363d17380c"
+    },
+    {
+      "sample_id": "SRC-08",
+      "filename": "08_Cobalt_Industrial_Tools.pdf",
+      "category": "digital_pdf",
+      "source_document": "08_Cobalt_Industrial_Tools.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0008",
+        "vendorName": "Cobalt Industrial Tools",
+        "invoiceDate": "2026-11-18",
+        "dueDate": "2026-12-18",
+        "subtotal": "11250.00",
+        "taxAmount": "1125.00",
+        "totalAmount": "12375.00",
+        "currency": "EUR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "a95d84be21948cfe592f3353cf0c43a1c0001feeeb88a1158a654a31195aa772"
+    },
+    {
+      "sample_id": "SRC-09",
+      "filename": "09_Juniper_Design_Works.pdf",
+      "category": "digital_pdf",
+      "source_document": "09_Juniper_Design_Works.pdf",
+      "expected_page_count": 1,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0009",
+        "vendorName": "Juniper Design Works",
+        "invoiceDate": "2026-11-19",
+        "dueDate": "2026-12-19",
+        "subtotal": "13750.00",
+        "taxAmount": "1375.00",
+        "totalAmount": "15125.00",
+        "currency": "GBP"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "b44620fa6c95c444b557319a1a9a32fcde4804fa8b6b30ca44be0daa4479c485"
+    },
+    {
+      "sample_id": "SRC-10",
+      "filename": "10_Atlas_Training_Solutions.pdf",
+      "category": "digital_pdf",
+      "source_document": "10_Atlas_Training_Solutions.pdf",
+      "expected_page_count": 2,
+      "expected_fields": {
+        "invoiceNumber": "SYN-2026-0010",
+        "vendorName": "Atlas Training Solutions",
+        "invoiceDate": "2026-11-20",
+        "dueDate": "2026-12-20",
+        "subtotal": "16500.00",
+        "taxAmount": "1650.00",
+        "totalAmount": "18150.00",
+        "currency": "INR"
+      },
+      "field_status": {
+        "invoiceNumber": "present",
+        "vendorName": "present",
+        "invoiceDate": "present",
+        "dueDate": "present",
+        "subtotal": "present",
+        "taxAmount": "present",
+        "totalAmount": "present",
+        "currency": "present"
+      },
+      "sha256": "b1da4c78c2b5398cbf8c7c4158f3cac321e800a9910bd2bbc97c2c194b524445"
+    }
+  ]
+}

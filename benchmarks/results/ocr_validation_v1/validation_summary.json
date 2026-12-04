@@ -1,0 +1,66 @@
+{
+  "total_samples": 4,
+  "successful_extractions": 4,
+  "failed_extractions": 0,
+  "categories": {
+    "digital_pdf_single_page": {
+      "total": 2,
+      "successful": 2
+    },
+    "digital_pdf_multipage": {
+      "total": 1,
+      "successful": 1
+    },
+    "scanned_pdf_multipage": {
+      "total": 1,
+      "successful": 1
+    }
+  },
+  "timing": {
+    "mean_reading_ms": 3896.2233750062296,
+    "mean_parsing_ms": 2.1473500091815367,
+    "mean_total_ms": 3898.4036249894416
+  },
+  "field_accuracy": {
+    "invoice_number": {
+      "correct": 3,
+      "total": 4,
+      "accuracy": 0.75
+    },
+    "vendor_name": {
+      "correct": 2,
+      "total": 4,
+      "accuracy": 0.5
+    },
+    "invoice_date": {
+      "correct": 3,
+      "total": 4,
+      "accuracy": 0.75
+    },
+    "due_date": {
+      "correct": 2,
+      "total": 4,
+      "accuracy": 0.5
+    },
+    "subtotal": {
+      "correct": 2,
+      "total": 4,
+      "accuracy": 0.5
+    },
+    "tax_amount": {
+      "correct": 2,
+      "total": 4,
+      "accuracy": 0.5
+    },
+    "total_amount": {
+      "correct": 3,
+      "total": 4,
+      "accuracy": 0.75
+    },
+    "currency": {
+      "correct": 3,
+      "total": 4,
+      "accuracy": 0.75
+    }
+  }
+}
